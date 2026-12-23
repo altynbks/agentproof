@@ -31,3 +31,19 @@ This stage makes no model calls.
 
 Purchase orders live in `data/purchase_orders.csv`. Test reference records
 live in `tests/reference/` and are read only by the test suite.
+
+## Run a clean agent batch
+
+After bootstrap, set `OPENAI_API_KEY` in the project `.env`, choose the model
+with `LLM_MODEL` (default `gpt-6-luna`) and leave `FAULT_DROP_FILE` blank.
+
+```powershell
+.venv\Scripts\python -m agentproof.agent
+```
+
+The agent receives the selectable text and filename of each invoice, looks up
+purchase orders, and calls a tool to save a draft or request review. Each run
+creates a batch and prints its ID and the model's own report. Tool and model
+spans are written to `var/agent.jsonl`. Batch status stays `unconfirmed`
+pending independent verification. The offline tests use scripted model calls
+and a temporary SQLite register.
