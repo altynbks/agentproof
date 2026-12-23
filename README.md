@@ -37,6 +37,10 @@ live in `tests/reference/` and are read only by the test suite.
 After bootstrap, set `OPENAI_API_KEY` in the project `.env`, choose the model
 with `LLM_MODEL` (default `gpt-6-luna`) and leave `FAULT_DROP_FILE` blank.
 
+To run with Groq, set `LLM_PROVIDER=groq`, `LLM_MODEL=openai/gpt-oss-120b`,
+and `GROQ_API_KEY` in the same file. The agent uses Groq's Chat Completions
+endpoint through the instrumented OpenAI SDK.
+
 ```powershell
 .venv\Scripts\python -m agentproof.agent
 ```

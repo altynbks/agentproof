@@ -81,7 +81,34 @@ def execute_tool(connection, batch_id, args, orders):
     return {"status": "review_requested"}
 
 
-def process_batch(connection, directory, client, model, tracer):
+def model_turn(client, model, inputs, provider):
+    if provider == "groq":
+        tools = [{"type": "function", "function": {
+            "name": tool["name"], "description": tool["description"], "parameters": tool["parameters"],
+        }} for tool in TOOLS]
+        choice = client.chat.completions.create(
+            model=model, tools=tools, messages=[{"role": "system", "content": INSTRUCTIONS}, *inputs],
+        ).choices[0]
+        if choice.finish_reason not in ("stop", "tool_calls"):
+            raise RuntimeError(f"Incomplete Groq response: {choice.finish_reason}")
+        message = choice.message
+        inputs.append(message.model_dump(include={"role", "content", "tool_calls"}, exclude_none=True))
+        return message.content or "", [
+            (call.function.name, call.function.arguments, {"role": "tool", "tool_call_id": call.id})
+            for call in message.tool_calls or []
+        ]
+    response = client.responses.create(model=model, instructions=INSTRUCTIONS, tools=TOOLS,
+                                       input=inputs, store=False, include=["reasoning.encrypted_content"])
+    if response.status != "completed":
+        raise RuntimeError(f"Incomplete OpenAI response: {response.status}")
+    inputs.extend(response.output)
+    return response.output_text, [
+        (item.name, item.arguments, {"type": "function_call_output", "call_id": item.call_id})
+        for item in response.output if item.type == "function_call"
+    ]
+
+
+def process_batch(connection, directory, client, model, tracer, provider="openai"):
     documents = {}
     for path in sorted(directory.glob("*.pdf")):
         with tracer.start_as_current_span("document.read") as span:
@@ -97,27 +124,21 @@ def process_batch(connection, directory, client, model, tracer):
     inputs = [{"role": "user", "content": json.dumps(documents)}]
     orders = {}
     for _ in range(4 * len(documents) + 2):
-        response = client.responses.create(model=model, instructions=INSTRUCTIONS,
-                                           tools=TOOLS, input=inputs, store=False,
-                                           include=["reasoning.encrypted_content"])
-        if response.status != "completed":
-            raise RuntimeError(f"Batch {batch_id}: model response {response.status}")
-        calls = [item for item in response.output if item.type == "function_call"]
+        report, calls = model_turn(client, model, inputs, provider)
         if not calls:
-            report = response.output_text.strip()
+            report = report.strip()
             if not report:
                 raise RuntimeError(f"Batch {batch_id}: missing agent report")
             with connection:
                 connection.execute("UPDATE batches SET agent_report = ? WHERE id = ?", (report, batch_id))
             return batch_id, report
-        inputs.extend(response.output)
-        for call in calls:
-            with tracer.start_as_current_span(f"tool.{call.name}") as span:
+        for name, arguments, output in calls:
+            with tracer.start_as_current_span(f"tool.{name}") as span:
                 span.set_attribute("batch.id", batch_id)
-                if call.name not in FUNCTIONS:
-                    raise ValueError(f"Unknown tool: {call.name}")
+                if name not in FUNCTIONS:
+                    raise ValueError(f"Unknown tool: {name}")
                 try:
-                    args = FUNCTIONS[call.name][0].model_validate_json(call.arguments)
+                    args = FUNCTIONS[name][0].model_validate_json(arguments)
                     if args.source_file not in documents:
                         raise ValueError("Unknown source file")
                     span.set_attribute("document.name", args.source_file)
@@ -125,8 +146,8 @@ def process_batch(connection, directory, client, model, tracer):
                 except (ValidationError, ValueError, sqlite3.IntegrityError) as exc:
                     result = {"error": str(exc)}
                 span.set_attribute("tool.result", json.dumps(result))
-                inputs.append({"type": "function_call_output", "call_id": call.call_id,
-                               "output": json.dumps(result)})
+                output["content" if provider == "groq" else "output"] = json.dumps(result)
+                inputs.append(output)
     raise RuntimeError(f"Batch {batch_id}: agent exceeded the turn limit")
 
 
@@ -137,17 +158,23 @@ def main():
     args = parser.parse_args()
     env_file = ROOT / ".env"
     settings = dotenv_values(env_file)
-    if not settings.get("OPENAI_API_KEY"):
-        parser.exit(2, "Set OPENAI_API_KEY in the project .env before running a live batch.\n")
+    provider = settings.get("LLM_PROVIDER") or "openai"
+    if provider not in ("openai", "groq"):
+        parser.exit(2, "Set LLM_PROVIDER to openai or groq.\n")
+    key_name = "GROQ_API_KEY" if provider == "groq" else "OPENAI_API_KEY"
+    if not settings.get(key_name):
+        parser.exit(2, f"Set {key_name} in the project .env before running a live batch.\n")
+    endpoint = "https://api.groq.com/openai/v1" if provider == "groq" else "https://api.openai.com/v1"
+    model = settings.get("LLM_MODEL") or ("openai/gpt-oss-120b" if provider == "groq" else "gpt-6-luna")
     if settings.get("FAULT_DROP_FILE"):
         parser.exit(2, "Clear FAULT_DROP_FILE for a clean batch.\n")
     with start_tracing(env_file, ROOT / "var/agent.jsonl") as tracer:
         with tracer.start_as_current_span("agentproof.process_batch") as span:
-            with OpenAI(api_key=settings["OPENAI_API_KEY"], timeout=90) as client:
+            with OpenAI(api_key=settings[key_name], base_url=endpoint, timeout=90) as client:
                 uri = args.database.resolve().as_uri() + "?mode=rw"
                 with closing(sqlite3.connect(uri, uri=True)) as connection:
                     batch_id, report = process_batch(connection, args.invoices, client,
-                                                     settings.get("LLM_MODEL") or "gpt-6-luna", tracer)
+                                                     model, tracer, provider)
             span.set_attribute("batch.id", batch_id)
             print(f"Batch {batch_id}\nAgent report: {report}")
 

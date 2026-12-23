@@ -7,6 +7,7 @@ from unittest.mock import Mock
 
 import pytest
 from opentelemetry import trace
+from openai.types.chat import ChatCompletionMessage
 
 from agentproof.agent import process_batch
 from agentproof.bootstrap import ROOT, initialize
@@ -78,3 +79,31 @@ def test_missing_order_handoff(register):
     process_batch(register, ROOT / "data/invoices", client, "test-model", trace.get_tracer(__name__))
     assert register.execute("SELECT disposition, review_reason FROM register_entries").fetchall() == [
         ("review", "Order missing")]
+
+
+def test_groq_round_trip(register):
+    client = Mock()
+    source = "alder-paper.pdf"
+    def respond(**request):
+        previous = request["messages"][-1]
+        if previous["role"] == "user":
+            name, args = "lookup_order", {"source_file": source, "po_number": "PO-4101"}
+        elif previous["tool_call_id"] == "lookup_order":
+            assert json.loads(previous["content"])["amount_cents"] == 126035
+            name, args = "save_draft", dict(source_file=source, po_number="PO-4101",
+                                            supplier="Alder Paper Co", amount_cents=126035,
+                                            invoice_number="AP-1048")
+        else:
+            assert json.loads(previous["content"]) == {"status": "draft_saved"}
+            message = ChatCompletionMessage(role="assistant", content="One draft saved.")
+            return SimpleNamespace(choices=[SimpleNamespace(message=message, finish_reason="stop")])
+        message = ChatCompletionMessage(role="assistant", tool_calls=[{
+            "type": "function", "id": name, "function": {"name": name, "arguments": json.dumps(args)},
+        }])
+        return SimpleNamespace(choices=[SimpleNamespace(message=message, finish_reason="tool_calls")])
+
+    client.chat.completions.create.side_effect = respond
+    _, report = process_batch(register, ROOT / "data/invoices", client, "test-model",
+                              trace.get_tracer(__name__), provider="groq")
+    assert report == "One draft saved."
+    assert register.execute("SELECT source_file FROM register_entries").fetchall() == [(source,)]
