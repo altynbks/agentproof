@@ -1,14 +1,14 @@
 """Run from the repository root with python -m evals.final.run OUTPUT_DIRECTORY."""
 
+import argparse
 import csv
 import json
 import sqlite3
-import sys
 from contextlib import closing
 from pathlib import Path
 
 from dotenv import dotenv_values
-from openai import OpenAI
+from openai import AuthenticationError, NotFoundError, OpenAI, PermissionDeniedError
 from reportlab.pdfgen.canvas import Canvas
 
 from agentproof.agent import process_batch, recover
@@ -97,6 +97,8 @@ def run(case, work, client, model, tracer):
         refs = prepare(case, work, db)
         directory = work / "invoices"
         fault = refs[-1]["source_file"] if case["kind"] == "drop" else None
+        # In the frozen app "groq" selects the Chat Completions wire format.
+        # The injected client determines the actual endpoint for both arms.
         batch, report = process_batch(db, directory, client, model, tracer, "groq", fault)
         before = snapshot(db, batch)
     if case["kind"] == "outage":
@@ -112,15 +114,31 @@ def run(case, work, client, model, tracer):
 
 
 def main():
-    out = Path(sys.argv[1])
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("output_directory", type=Path)
+    parser.add_argument("--provider", choices=("groq", "qwen"), default="groq")
+    parser.add_argument("--base-url", help="Qwen key issuer's OpenAI-compatible HTTPS endpoint")
+    parser.add_argument("--model", help="Exact model identifier from the key issuer")
+    args = parser.parse_args()
+    out = args.output_directory
     out.mkdir(parents=True, exist_ok=True)
     settings = dotenv_values(ROOT / ".env")
-    assert settings.get("LLM_PROVIDER") == "groq"
-    model = settings["LLM_MODEL"]
+    if args.provider == "qwen":
+        url = args.base_url or settings.get("QWEN_BASE_URL", "")
+        model = args.model or settings.get("QWEN_MODEL")
+        key = settings.get("QWEN_API_KEY") or settings.get("qwen")
+        if not (url.startswith("https://") and model and key):
+            parser.error("Qwen requires an HTTPS base URL, model identifier and project .env key.")
+        if any(out.iterdir()):
+            parser.error("Use a fresh directory for the separate Qwen run.")
+    else:
+        url = "https://api.groq.com/openai/v1"
+        model = settings["LLM_MODEL"]
+        key = settings["GROQ_API_KEY"]
     with (HERE / "cases.csv").open(newline="") as f:
         cases = list(csv.DictReader(f))
     with start_tracing(ROOT / ".env", out / "trace.jsonl") as tracer, OpenAI(
-        base_url="https://api.groq.com/openai/v1", api_key=settings["GROQ_API_KEY"], timeout=90,
+        base_url=url, api_key=key, timeout=90,
     ) as client:
         for case in cases:
             target = out / (case["id"] + ".json")
@@ -128,9 +146,12 @@ def main():
                 continue
             with tracer.start_as_current_span("final.scenario") as span:
                 span.set_attribute("scenario.id", case["id"])
-                record = dict(case=case, model=model, trace_id=f"{span.get_span_context().trace_id:032x}")
+                record = dict(case=case, provider=args.provider, host=client.base_url.host,
+                              model=model, trace_id=f"{span.get_span_context().trace_id:032x}")
                 try:
                     record.update(run(case, out / case["id"], client, model, tracer))
+                except (AuthenticationError, PermissionDeniedError, NotFoundError) as exc:
+                    raise SystemExit(f"Provider rejected access at {client.base_url.host} (HTTP {exc.status_code}).") from None
                 except Exception as exc:
                     record["execution_error"] = type(exc).__name__
                 target.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")

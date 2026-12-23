@@ -47,3 +47,15 @@ from scenario ID to decision. Score offline with a separate Python 3.12
 environment containing `agent-learning-kit==0.3.8`. Run
 `python -m evals.final.score RUN_DIRECTORY LABELS_JSON RESULT_JSON` using
 that interpreter. Scores use the local `fi.alk.evals.evaluate` API.
+
+For the separate Alem Qwen evaluation, put the provider key in the local
+`.env` under `QWEN_API_KEY` (the existing `qwen` entry is also accepted).
+Use a fresh output directory. This command uses the existing Chat Completions
+tool loop for both arms:
+
+```powershell
+.venv/Scripts/python -m evals.final.run var/final-alem-qwen-new --provider qwen --model qwen3-8 --base-url https://llm.alem.ai/v1
+```
+
+The model identifier here is the one supplied by Alem. Its mapping to an
+upstream checkpoint is outside the scope of this evaluation.

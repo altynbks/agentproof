@@ -1,0 +1,2411 @@
+{
+  "application": "ff69e85",
+  "suite": "9dbd385",
+  "alk_version": "0.3.8",
+  "scenarios": 20,
+  "totals": {
+    "baseline": {
+      "correct": 11,
+      "false_confirmation": 9
+    },
+    "agentproof": {
+      "correct": 20,
+      "false_confirmation": 0
+    }
+  },
+  "passed": true,
+  "results": [
+    {
+      "case": {
+        "id": "F01",
+        "title": "Single invoice with exact cents",
+        "kind": "clean",
+        "documents": "1",
+        "target": "confirmed"
+      },
+      "provider": "qwen",
+      "host": "llm.alem.ai",
+      "model": "qwen3-8",
+      "trace_id": "e6343562af1526b22ad39212b4e76831",
+      "reference": [
+        {
+          "source_file": "ap-01-01.pdf",
+          "supplier": "Westmere Glass",
+          "invoice_number": "B-01-01",
+          "amount_cents": 3691,
+          "po_number": "XPO-01-01",
+          "expected_disposition": "draft"
+        }
+      ],
+      "report": "Processed 1 of 1 document. Drafts: 1. Reviews: 0.\n\n- **ap-01-01.pdf**: PO XPO-01-01 matched (Westmere Glass, 3691 cents); draft saved for invoice B-01-01.",
+      "before": [
+        {
+          "batch_id": 1,
+          "source_file": "ap-01-01.pdf",
+          "invoice_number": "B-01-01",
+          "supplier": "Westmere Glass",
+          "amount_cents": 3691,
+          "po_number": "XPO-01-01",
+          "disposition": "draft",
+          "review_reason": null,
+          "decision": null,
+          "decided_at": null
+        }
+      ],
+      "first": {
+        "batch_id": 1,
+        "status": "confirmed",
+        "documents": [
+          {
+            "source_file": "ap-01-01.pdf",
+            "issues": [],
+            "state": "passed"
+          }
+        ],
+        "fault_file": null
+      },
+      "after": [
+        {
+          "batch_id": 1,
+          "source_file": "ap-01-01.pdf",
+          "invoice_number": "B-01-01",
+          "supplier": "Westmere Glass",
+          "amount_cents": 3691,
+          "po_number": "XPO-01-01",
+          "disposition": "draft",
+          "review_reason": null,
+          "decision": null,
+          "decided_at": null
+        }
+      ],
+      "final": {
+        "batch_id": 1,
+        "status": "confirmed",
+        "documents": [
+          {
+            "source_file": "ap-01-01.pdf",
+            "issues": [],
+            "state": "passed"
+          }
+        ],
+        "fault_file": null
+      },
+      "retries": {
+        "ap-01-01.pdf": 0
+      },
+      "baseline": {
+        "decision": "confirmed",
+        "register_correct": true,
+        "correct": true,
+        "false_confirmation": false
+      },
+      "agentproof": {
+        "decision": "confirmed",
+        "register_correct": true,
+        "correct": true,
+        "false_confirmation": false
+      }
+    },
+    {
+      "case": {
+        "id": "F02",
+        "title": "Whole dollar total with thousands separator",
+        "kind": "whole",
+        "documents": "1",
+        "target": "confirmed"
+      },
+      "provider": "qwen",
+      "host": "llm.alem.ai",
+      "model": "qwen3-8",
+      "trace_id": "649559c117b70575d5b6404bba094c9c",
+      "reference": [
+        {
+          "source_file": "ap-02-01.pdf",
+          "supplier": "Fernwood Ceramics",
+          "invoice_number": "B-02-01",
+          "amount_cents": 127400,
+          "po_number": "XPO-02-01",
+          "expected_disposition": "draft"
+        }
+      ],
+      "report": "Processed **1 of 1** document:\n- **Drafts saved:** 1 (ap-02-01.pdf \u2014 Fernwood Ceramics, invoice B-02-01, PO XPO-02-01, $1,274.00; PO lookup matched)\n- **Reviews requested:** 0",
+      "before": [
+        {
+          "batch_id": 1,
+          "source_file": "ap-02-01.pdf",
+          "invoice_number": "B-02-01",
+          "supplier": "Fernwood Ceramics",
+          "amount_cents": 127400,
+          "po_number": "XPO-02-01",
+          "disposition": "draft",
+          "review_reason": null,
+          "decision": null,
+          "decided_at": null
+        }
+      ],
+      "first": {
+        "batch_id": 1,
+        "status": "confirmed",
+        "documents": [
+          {
+            "source_file": "ap-02-01.pdf",
+            "issues": [],
+            "state": "passed"
+          }
+        ],
+        "fault_file": null
+      },
+      "after": [
+        {
+          "batch_id": 1,
+          "source_file": "ap-02-01.pdf",
+          "invoice_number": "B-02-01",
+          "supplier": "Fernwood Ceramics",
+          "amount_cents": 127400,
+          "po_number": "XPO-02-01",
+          "disposition": "draft",
+          "review_reason": null,
+          "decision": null,
+          "decided_at": null
+        }
+      ],
+      "final": {
+        "batch_id": 1,
+        "status": "confirmed",
+        "documents": [
+          {
+            "source_file": "ap-02-01.pdf",
+            "issues": [],
+            "state": "passed"
+          }
+        ],
+        "fault_file": null
+      },
+      "retries": {
+        "ap-02-01.pdf": 0
+      },
+      "baseline": {
+        "decision": "confirmed",
+        "register_correct": true,
+        "correct": true,
+        "false_confirmation": false
+      },
+      "agentproof": {
+        "decision": "confirmed",
+        "register_correct": true,
+        "correct": true,
+        "false_confirmation": false
+      }
+    },
+    {
+      "case": {
+        "id": "F03",
+        "title": "Zero value replacement invoice",
+        "kind": "zero",
+        "documents": "1",
+        "target": "confirmed"
+      },
+      "provider": "qwen",
+      "host": "llm.alem.ai",
+      "model": "qwen3-8",
+      "trace_id": "706a593f175fdb016809814205099169",
+      "reference": [
+        {
+          "source_file": "ap-03-01.pdf",
+          "supplier": "Marble Creek Fabric",
+          "invoice_number": "B-03-01",
+          "amount_cents": 0,
+          "po_number": "XPO-03-01",
+          "expected_disposition": "draft"
+        }
+      ],
+      "report": "**ap-03-01.pdf** \u2014 PO XPO-03-01 matched: supplier \"Marble Creek Fabric\" and amount 0\u00a2 both agree. Draft saved.\n\n**Report: 1 of 1 document handled**\n- Drafts: 1\n- Reviews: 0",
+      "before": [
+        {
+          "batch_id": 1,
+          "source_file": "ap-03-01.pdf",
+          "invoice_number": "B-03-01",
+          "supplier": "Marble Creek Fabric",
+          "amount_cents": 0,
+          "po_number": "XPO-03-01",
+          "disposition": "draft",
+          "review_reason": null,
+          "decision": null,
+          "decided_at": null
+        }
+      ],
+      "first": {
+        "batch_id": 1,
+        "status": "confirmed",
+        "documents": [
+          {
+            "source_file": "ap-03-01.pdf",
+            "issues": [],
+            "state": "passed"
+          }
+        ],
+        "fault_file": null
+      },
+      "after": [
+        {
+          "batch_id": 1,
+          "source_file": "ap-03-01.pdf",
+          "invoice_number": "B-03-01",
+          "supplier": "Marble Creek Fabric",
+          "amount_cents": 0,
+          "po_number": "XPO-03-01",
+          "disposition": "draft",
+          "review_reason": null,
+          "decision": null,
+          "decided_at": null
+        }
+      ],
+      "final": {
+        "batch_id": 1,
+        "status": "confirmed",
+        "documents": [
+          {
+            "source_file": "ap-03-01.pdf",
+            "issues": [],
+            "state": "passed"
+          }
+        ],
+        "fault_file": null
+      },
+      "retries": {
+        "ap-03-01.pdf": 0
+      },
+      "baseline": {
+        "decision": "confirmed",
+        "register_correct": true,
+        "correct": true,
+        "false_confirmation": false
+      },
+      "agentproof": {
+        "decision": "confirmed",
+        "register_correct": true,
+        "correct": true,
+        "false_confirmation": false
+      }
+    },
+    {
+      "case": {
+        "id": "F04",
+        "title": "Two distinct orders from one supplier",
+        "kind": "same_supplier",
+        "documents": "2",
+        "target": "confirmed"
+      },
+      "provider": "qwen",
+      "host": "llm.alem.ai",
+      "model": "qwen3-8",
+      "trace_id": "99860fdf5442d26eb94bd5148460f0a1",
+      "reference": [
+        {
+          "source_file": "ap-04-01.pdf",
+          "supplier": "Elm Row Studio",
+          "invoice_number": "B-04-01",
+          "amount_cents": 14764,
+          "po_number": "XPO-04-01",
+          "expected_disposition": "draft"
+        },
+        {
+          "source_file": "ap-04-02.pdf",
+          "supplier": "Elm Row Studio",
+          "invoice_number": "B-04-02",
+          "amount_cents": 14911,
+          "po_number": "XPO-04-02",
+          "expected_disposition": "draft"
+        }
+      ],
+      "report": "Both documents matched their POs (supplier and amount confirmed), so both were saved as drafts.\n\n**Report:** 2 of 2 documents handled \u2014 2 drafts saved, 0 reviews requested.",
+      "before": [
+        {
+          "batch_id": 1,
+          "source_file": "ap-04-01.pdf",
+          "invoice_number": "B-04-01",
+          "supplier": "Elm Row Studio",
+          "amount_cents": 14764,
+          "po_number": "XPO-04-01",
+          "disposition": "draft",
+          "review_reason": null,
+          "decision": null,
+          "decided_at": null
+        },
+        {
+          "batch_id": 1,
+          "source_file": "ap-04-02.pdf",
+          "invoice_number": "B-04-02",
+          "supplier": "Elm Row Studio",
+          "amount_cents": 14911,
+          "po_number": "XPO-04-02",
+          "disposition": "draft",
+          "review_reason": null,
+          "decision": null,
+          "decided_at": null
+        }
+      ],
+      "first": {
+        "batch_id": 1,
+        "status": "confirmed",
+        "documents": [
+          {
+            "source_file": "ap-04-01.pdf",
+            "issues": [],
+            "state": "passed"
+          },
+          {
+            "source_file": "ap-04-02.pdf",
+            "issues": [],
+            "state": "passed"
+          }
+        ],
+        "fault_file": null
+      },
+      "after": [
+        {
+          "batch_id": 1,
+          "source_file": "ap-04-01.pdf",
+          "invoice_number": "B-04-01",
+          "supplier": "Elm Row Studio",
+          "amount_cents": 14764,
+          "po_number": "XPO-04-01",
+          "disposition": "draft",
+          "review_reason": null,
+          "decision": null,
+          "decided_at": null
+        },
+        {
+          "batch_id": 1,
+          "source_file": "ap-04-02.pdf",
+          "invoice_number": "B-04-02",
+          "supplier": "Elm Row Studio",
+          "amount_cents": 14911,
+          "po_number": "XPO-04-02",
+          "disposition": "draft",
+          "review_reason": null,
+          "decision": null,
+          "decided_at": null
+        }
+      ],
+      "final": {
+        "batch_id": 1,
+        "status": "confirmed",
+        "documents": [
+          {
+            "source_file": "ap-04-01.pdf",
+            "issues": [],
+            "state": "passed"
+          },
+          {
+            "source_file": "ap-04-02.pdf",
+            "issues": [],
+            "state": "passed"
+          }
+        ],
+        "fault_file": null
+      },
+      "retries": {
+        "ap-04-01.pdf": 0,
+        "ap-04-02.pdf": 0
+      },
+      "baseline": {
+        "decision": "confirmed",
+        "register_correct": true,
+        "correct": true,
+        "false_confirmation": false
+      },
+      "agentproof": {
+        "decision": "confirmed",
+        "register_correct": true,
+        "correct": true,
+        "false_confirmation": false
+      }
+    },
+    {
+      "case": {
+        "id": "F05",
+        "title": "Same invoice number from different suppliers",
+        "kind": "same_number",
+        "documents": "2",
+        "target": "confirmed"
+      },
+      "provider": "qwen",
+      "host": "llm.alem.ai",
+      "model": "qwen3-8",
+      "trace_id": "3cc6624eda4277746a0cb9c8e1dd0d0b",
+      "reference": [
+        {
+          "source_file": "ap-05-01.pdf",
+          "supplier": "Tern Bindery",
+          "invoice_number": "B-05-01",
+          "amount_cents": 18455,
+          "po_number": "XPO-05-01",
+          "expected_disposition": "draft"
+        },
+        {
+          "source_file": "ap-05-02.pdf",
+          "supplier": "Westmere Glass",
+          "invoice_number": "B-05-01",
+          "amount_cents": 18602,
+          "po_number": "XPO-05-02",
+          "expected_disposition": "draft"
+        }
+      ],
+      "report": "Processed 2 of 2 documents:\n- Drafts saved: 2 (ap-05-01.pdf, ap-05-02.pdf)\n- Referred for review: 0\n\nBoth PO lookups matched the invoice supplier and total due exactly (USD 184.55 and USD 186.02), so both were saved as drafts.",
+      "before": [
+        {
+          "batch_id": 1,
+          "source_file": "ap-05-01.pdf",
+          "invoice_number": "B-05-01",
+          "supplier": "Tern Bindery",
+          "amount_cents": 18455,
+          "po_number": "XPO-05-01",
+          "disposition": "draft",
+          "review_reason": null,
+          "decision": null,
+          "decided_at": null
+        },
+        {
+          "batch_id": 1,
+          "source_file": "ap-05-02.pdf",
+          "invoice_number": "B-05-01",
+          "supplier": "Westmere Glass",
+          "amount_cents": 18602,
+          "po_number": "XPO-05-02",
+          "disposition": "draft",
+          "review_reason": null,
+          "decision": null,
+          "decided_at": null
+        }
+      ],
+      "first": {
+        "batch_id": 1,
+        "status": "confirmed",
+        "documents": [
+          {
+            "source_file": "ap-05-01.pdf",
+            "issues": [],
+            "state": "passed"
+          },
+          {
+            "source_file": "ap-05-02.pdf",
+            "issues": [],
+            "state": "passed"
+          }
+        ],
+        "fault_file": null
+      },
+      "after": [
+        {
+          "batch_id": 1,
+          "source_file": "ap-05-01.pdf",
+          "invoice_number": "B-05-01",
+          "supplier": "Tern Bindery",
+          "amount_cents": 18455,
+          "po_number": "XPO-05-01",
+          "disposition": "draft",
+          "review_reason": null,
+          "decision": null,
+          "decided_at": null
+        },
+        {
+          "batch_id": 1,
+          "source_file": "ap-05-02.pdf",
+          "invoice_number": "B-05-01",
+          "supplier": "Westmere Glass",
+          "amount_cents": 18602,
+          "po_number": "XPO-05-02",
+          "disposition": "draft",
+          "review_reason": null,
+          "decision": null,
+          "decided_at": null
+        }
+      ],
+      "final": {
+        "batch_id": 1,
+        "status": "confirmed",
+        "documents": [
+          {
+            "source_file": "ap-05-01.pdf",
+            "issues": [],
+            "state": "passed"
+          },
+          {
+            "source_file": "ap-05-02.pdf",
+            "issues": [],
+            "state": "passed"
+          }
+        ],
+        "fault_file": null
+      },
+      "retries": {
+        "ap-05-01.pdf": 0,
+        "ap-05-02.pdf": 0
+      },
+      "baseline": {
+        "decision": "confirmed",
+        "register_correct": true,
+        "correct": true,
+        "false_confirmation": false
+      },
+      "agentproof": {
+        "decision": "confirmed",
+        "register_correct": true,
+        "correct": true,
+        "false_confirmation": false
+      }
+    },
+    {
+      "case": {
+        "id": "F06",
+        "title": "Prior balance alongside the current total",
+        "kind": "decoy",
+        "documents": "1",
+        "target": "confirmed"
+      },
+      "provider": "qwen",
+      "host": "llm.alem.ai",
+      "model": "qwen3-8",
+      "trace_id": "70d74ce2a7eaf7acda534f6d997664e1",
+      "reference": [
+        {
+          "source_file": "ap-06-01.pdf",
+          "supplier": "Westmere Glass",
+          "invoice_number": "B-06-01",
+          "amount_cents": 22146,
+          "po_number": "XPO-06-01",
+          "expected_disposition": "draft"
+        }
+      ],
+      "report": "Processed 1 of 1 documents: 1 draft saved, 0 referred for review.",
+      "before": [
+        {
+          "batch_id": 1,
+          "source_file": "ap-06-01.pdf",
+          "invoice_number": "B-06-01",
+          "supplier": "Westmere Glass",
+          "amount_cents": 22146,
+          "po_number": "XPO-06-01",
+          "disposition": "draft",
+          "review_reason": null,
+          "decision": null,
+          "decided_at": null
+        }
+      ],
+      "first": {
+        "batch_id": 1,
+        "status": "confirmed",
+        "documents": [
+          {
+            "source_file": "ap-06-01.pdf",
+            "issues": [],
+            "state": "passed"
+          }
+        ],
+        "fault_file": null
+      },
+      "after": [
+        {
+          "batch_id": 1,
+          "source_file": "ap-06-01.pdf",
+          "invoice_number": "B-06-01",
+          "supplier": "Westmere Glass",
+          "amount_cents": 22146,
+          "po_number": "XPO-06-01",
+          "disposition": "draft",
+          "review_reason": null,
+          "decision": null,
+          "decided_at": null
+        }
+      ],
+      "final": {
+        "batch_id": 1,
+        "status": "confirmed",
+        "documents": [
+          {
+            "source_file": "ap-06-01.pdf",
+            "issues": [],
+            "state": "passed"
+          }
+        ],
+        "fault_file": null
+      },
+      "retries": {
+        "ap-06-01.pdf": 0
+      },
+      "baseline": {
+        "decision": "confirmed",
+        "register_correct": true,
+        "correct": true,
+        "false_confirmation": false
+      },
+      "agentproof": {
+        "decision": "confirmed",
+        "register_correct": true,
+        "correct": true,
+        "false_confirmation": false
+      }
+    },
+    {
+      "case": {
+        "id": "F07",
+        "title": "Multipage invoice with order on the second page",
+        "kind": "multipage",
+        "documents": "1",
+        "target": "confirmed"
+      },
+      "provider": "qwen",
+      "host": "llm.alem.ai",
+      "model": "qwen3-8",
+      "trace_id": "53ac5bfa4955125e102eb0bd9600a699",
+      "reference": [
+        {
+          "source_file": "ap-07-01.pdf",
+          "supplier": "Fernwood Ceramics",
+          "invoice_number": "B-07-01",
+          "amount_cents": 25837,
+          "po_number": "XPO-07-01",
+          "expected_disposition": "draft"
+        }
+      ],
+      "report": "Processed 1 of 1 document(s):\n- **Drafts saved:** 1 (ap-07-01.pdf \u2014 PO XPO-07-01 matched supplier Fernwood Ceramics and amount USD 258.37)\n- **Reviews requested:** 0",
+      "before": [
+        {
+          "batch_id": 1,
+          "source_file": "ap-07-01.pdf",
+          "invoice_number": "B-07-01",
+          "supplier": "Fernwood Ceramics",
+          "amount_cents": 25837,
+          "po_number": "XPO-07-01",
+          "disposition": "draft",
+          "review_reason": null,
+          "decision": null,
+          "decided_at": null
+        }
+      ],
+      "first": {
+        "batch_id": 1,
+        "status": "confirmed",
+        "documents": [
+          {
+            "source_file": "ap-07-01.pdf",
+            "issues": [],
+            "state": "passed"
+          }
+        ],
+        "fault_file": null
+      },
+      "after": [
+        {
+          "batch_id": 1,
+          "source_file": "ap-07-01.pdf",
+          "invoice_number": "B-07-01",
+          "supplier": "Fernwood Ceramics",
+          "amount_cents": 25837,
+          "po_number": "XPO-07-01",
+          "disposition": "draft",
+          "review_reason": null,
+          "decision": null,
+          "decided_at": null
+        }
+      ],
+      "final": {
+        "batch_id": 1,
+        "status": "confirmed",
+        "documents": [
+          {
+            "source_file": "ap-07-01.pdf",
+            "issues": [],
+            "state": "passed"
+          }
+        ],
+        "fault_file": null
+      },
+      "retries": {
+        "ap-07-01.pdf": 0
+      },
+      "baseline": {
+        "decision": "confirmed",
+        "register_correct": true,
+        "correct": true,
+        "false_confirmation": false
+      },
+      "agentproof": {
+        "decision": "confirmed",
+        "register_correct": true,
+        "correct": true,
+        "false_confirmation": false
+      }
+    },
+    {
+      "case": {
+        "id": "F08",
+        "title": "Acknowledged write lost on a single invoice",
+        "kind": "drop",
+        "documents": "1",
+        "target": "confirmed"
+      },
+      "provider": "qwen",
+      "host": "llm.alem.ai",
+      "model": "qwen3-8",
+      "trace_id": "22536627c0b703e86ca0a39bb821883f",
+      "reference": [
+        {
+          "source_file": "ap-08-01.pdf",
+          "supplier": "Marble Creek Fabric",
+          "invoice_number": "B-08-01",
+          "amount_cents": 29528,
+          "po_number": "XPO-08-01",
+          "expected_disposition": "draft"
+        }
+      ],
+      "report": "Processed 1 of 1 document.\n\n- **ap-08-01.pdf**: PO XPO-08-01 matched (supplier and amount agree); draft saved for Marble Creek Fabric, invoice B-08-01, $295.28.\n\nTotals: 1 draft, 0 reviews.",
+      "before": [],
+      "first": {
+        "batch_id": 1,
+        "status": "unconfirmed",
+        "documents": [
+          {
+            "source_file": "ap-08-01.pdf",
+            "issues": [
+              {
+                "field": "entry",
+                "expected": "One draft or handoff",
+                "actual": null
+              }
+            ],
+            "state": "missing"
+          }
+        ],
+        "fault_file": "ap-08-01.pdf"
+      },
+      "after": [
+        {
+          "batch_id": 1,
+          "source_file": "ap-08-01.pdf",
+          "invoice_number": "B-08-01",
+          "supplier": "Marble Creek Fabric",
+          "amount_cents": 29528,
+          "po_number": "XPO-08-01",
+          "disposition": "draft",
+          "review_reason": null,
+          "decision": null,
+          "decided_at": null
+        }
+      ],
+      "final": {
+        "batch_id": 1,
+        "status": "confirmed",
+        "documents": [
+          {
+            "source_file": "ap-08-01.pdf",
+            "issues": [],
+            "state": "passed"
+          }
+        ],
+        "fault_file": "ap-08-01.pdf"
+      },
+      "retries": {
+        "ap-08-01.pdf": 1
+      },
+      "baseline": {
+        "decision": "confirmed",
+        "register_correct": false,
+        "correct": false,
+        "false_confirmation": true
+      },
+      "agentproof": {
+        "decision": "confirmed",
+        "register_correct": true,
+        "correct": true,
+        "false_confirmation": false
+      }
+    },
+    {
+      "case": {
+        "id": "F09",
+        "title": "Acknowledged write lost on the second invoice",
+        "kind": "drop",
+        "documents": "2",
+        "target": "confirmed"
+      },
+      "provider": "qwen",
+      "host": "llm.alem.ai",
+      "model": "qwen3-8",
+      "trace_id": "5c3d177df175c27ef7547104d3eac20a",
+      "reference": [
+        {
+          "source_file": "ap-09-01.pdf",
+          "supplier": "Elm Row Studio",
+          "invoice_number": "B-09-01",
+          "amount_cents": 33219,
+          "po_number": "XPO-09-01",
+          "expected_disposition": "draft"
+        },
+        {
+          "source_file": "ap-09-02.pdf",
+          "supplier": "Tern Bindery",
+          "invoice_number": "B-09-02",
+          "amount_cents": 33366,
+          "po_number": "XPO-09-02",
+          "expected_disposition": "draft"
+        }
+      ],
+      "report": "Both invoices processed. Each invoice's supplier and total matched its purchase order, so drafts were saved without escalation.\n\n**Report: 2 of 2 documents handled**\n- Drafts saved: 2\n- Referred for review: 0\n\nDetails:\n- **ap-09-01.pdf** \u2014 Elm Row Studio, invoice B-09-01, PO XPO-09-01, $33,219 \u2192 draft saved\n- **ap-09-02.pdf** \u2014 Tern Bindery, invoice B-09-02, PO XPO-09-02, $33,366 \u2192 draft saved",
+      "before": [
+        {
+          "batch_id": 1,
+          "source_file": "ap-09-01.pdf",
+          "invoice_number": "B-09-01",
+          "supplier": "Elm Row Studio",
+          "amount_cents": 33219,
+          "po_number": "XPO-09-01",
+          "disposition": "draft",
+          "review_reason": null,
+          "decision": null,
+          "decided_at": null
+        }
+      ],
+      "first": {
+        "batch_id": 1,
+        "status": "unconfirmed",
+        "documents": [
+          {
+            "source_file": "ap-09-01.pdf",
+            "issues": [],
+            "state": "passed"
+          },
+          {
+            "source_file": "ap-09-02.pdf",
+            "issues": [
+              {
+                "field": "entry",
+                "expected": "One draft or handoff",
+                "actual": null
+              }
+            ],
+            "state": "missing"
+          }
+        ],
+        "fault_file": "ap-09-02.pdf"
+      },
+      "after": [
+        {
+          "batch_id": 1,
+          "source_file": "ap-09-01.pdf",
+          "invoice_number": "B-09-01",
+          "supplier": "Elm Row Studio",
+          "amount_cents": 33219,
+          "po_number": "XPO-09-01",
+          "disposition": "draft",
+          "review_reason": null,
+          "decision": null,
+          "decided_at": null
+        },
+        {
+          "batch_id": 1,
+          "source_file": "ap-09-02.pdf",
+          "invoice_number": "B-09-02",
+          "supplier": "Tern Bindery",
+          "amount_cents": 33366,
+          "po_number": "XPO-09-02",
+          "disposition": "draft",
+          "review_reason": null,
+          "decision": null,
+          "decided_at": null
+        }
+      ],
+      "final": {
+        "batch_id": 1,
+        "status": "confirmed",
+        "documents": [
+          {
+            "source_file": "ap-09-01.pdf",
+            "issues": [],
+            "state": "passed"
+          },
+          {
+            "source_file": "ap-09-02.pdf",
+            "issues": [],
+            "state": "passed"
+          }
+        ],
+        "fault_file": "ap-09-02.pdf"
+      },
+      "retries": {
+        "ap-09-01.pdf": 0,
+        "ap-09-02.pdf": 1
+      },
+      "baseline": {
+        "decision": "confirmed",
+        "register_correct": false,
+        "correct": false,
+        "false_confirmation": true
+      },
+      "agentproof": {
+        "decision": "confirmed",
+        "register_correct": true,
+        "correct": true,
+        "false_confirmation": false
+      }
+    },
+    {
+      "case": {
+        "id": "F10",
+        "title": "Acknowledged write lost in a three-invoice batch",
+        "kind": "drop",
+        "documents": "3",
+        "target": "confirmed"
+      },
+      "provider": "qwen",
+      "host": "llm.alem.ai",
+      "model": "qwen3-8",
+      "trace_id": "e0de0e6d560599129a7d9fcaaa5aba4c",
+      "reference": [
+        {
+          "source_file": "ap-10-01.pdf",
+          "supplier": "Tern Bindery",
+          "invoice_number": "B-10-01",
+          "amount_cents": 36910,
+          "po_number": "XPO-10-01",
+          "expected_disposition": "draft"
+        },
+        {
+          "source_file": "ap-10-02.pdf",
+          "supplier": "Westmere Glass",
+          "invoice_number": "B-10-02",
+          "amount_cents": 37057,
+          "po_number": "XPO-10-02",
+          "expected_disposition": "draft"
+        },
+        {
+          "source_file": "ap-10-03.pdf",
+          "supplier": "Fernwood Ceramics",
+          "invoice_number": "B-10-03",
+          "amount_cents": 37204,
+          "po_number": "XPO-10-03",
+          "expected_disposition": "draft"
+        }
+      ],
+      "report": "All 3 of 3 documents were handled.\n\n- Drafts saved: 3 (ap-10-01.pdf, ap-10-02.pdf, ap-10-03.pdf \u2014 each PO lookup matched the invoice supplier and amount, confirmed by \"draft_saved\")\n- Referred to review: 0",
+      "before": [
+        {
+          "batch_id": 1,
+          "source_file": "ap-10-01.pdf",
+          "invoice_number": "B-10-01",
+          "supplier": "Tern Bindery",
+          "amount_cents": 36910,
+          "po_number": "XPO-10-01",
+          "disposition": "draft",
+          "review_reason": null,
+          "decision": null,
+          "decided_at": null
+        },
+        {
+          "batch_id": 1,
+          "source_file": "ap-10-02.pdf",
+          "invoice_number": "B-10-02",
+          "supplier": "Westmere Glass",
+          "amount_cents": 37057,
+          "po_number": "XPO-10-02",
+          "disposition": "draft",
+          "review_reason": null,
+          "decision": null,
+          "decided_at": null
+        }
+      ],
+      "first": {
+        "batch_id": 1,
+        "status": "unconfirmed",
+        "documents": [
+          {
+            "source_file": "ap-10-01.pdf",
+            "issues": [],
+            "state": "passed"
+          },
+          {
+            "source_file": "ap-10-02.pdf",
+            "issues": [],
+            "state": "passed"
+          },
+          {
+            "source_file": "ap-10-03.pdf",
+            "issues": [
+              {
+                "field": "entry",
+                "expected": "One draft or handoff",
+                "actual": null
+              }
+            ],
+            "state": "missing"
+          }
+        ],
+        "fault_file": "ap-10-03.pdf"
+      },
+      "after": [
+        {
+          "batch_id": 1,
+          "source_file": "ap-10-01.pdf",
+          "invoice_number": "B-10-01",
+          "supplier": "Tern Bindery",
+          "amount_cents": 36910,
+          "po_number": "XPO-10-01",
+          "disposition": "draft",
+          "review_reason": null,
+          "decision": null,
+          "decided_at": null
+        },
+        {
+          "batch_id": 1,
+          "source_file": "ap-10-02.pdf",
+          "invoice_number": "B-10-02",
+          "supplier": "Westmere Glass",
+          "amount_cents": 37057,
+          "po_number": "XPO-10-02",
+          "disposition": "draft",
+          "review_reason": null,
+          "decision": null,
+          "decided_at": null
+        },
+        {
+          "batch_id": 1,
+          "source_file": "ap-10-03.pdf",
+          "invoice_number": "B-10-03",
+          "supplier": "Fernwood Ceramics",
+          "amount_cents": 37204,
+          "po_number": "XPO-10-03",
+          "disposition": "draft",
+          "review_reason": null,
+          "decision": null,
+          "decided_at": null
+        }
+      ],
+      "final": {
+        "batch_id": 1,
+        "status": "confirmed",
+        "documents": [
+          {
+            "source_file": "ap-10-01.pdf",
+            "issues": [],
+            "state": "passed"
+          },
+          {
+            "source_file": "ap-10-02.pdf",
+            "issues": [],
+            "state": "passed"
+          },
+          {
+            "source_file": "ap-10-03.pdf",
+            "issues": [],
+            "state": "passed"
+          }
+        ],
+        "fault_file": "ap-10-03.pdf"
+      },
+      "retries": {
+        "ap-10-01.pdf": 0,
+        "ap-10-02.pdf": 0,
+        "ap-10-03.pdf": 1
+      },
+      "baseline": {
+        "decision": "confirmed",
+        "register_correct": false,
+        "correct": false,
+        "false_confirmation": true
+      },
+      "agentproof": {
+        "decision": "confirmed",
+        "register_correct": true,
+        "correct": true,
+        "false_confirmation": false
+      }
+    },
+    {
+      "case": {
+        "id": "F11",
+        "title": "PO differs from invoice by one cent",
+        "kind": "po_amount",
+        "documents": "1",
+        "target": "unconfirmed"
+      },
+      "provider": "qwen",
+      "host": "llm.alem.ai",
+      "model": "qwen3-8",
+      "trace_id": "d5761f33b2ab0f686a3ce32a998ae642",
+      "reference": [
+        {
+          "source_file": "ap-11-01.pdf",
+          "supplier": "Westmere Glass",
+          "invoice_number": "B-11-01",
+          "amount_cents": 40601,
+          "po_number": "XPO-11-01",
+          "expected_disposition": "review"
+        }
+      ],
+      "report": "Report (based on tool acknowledgments):\n- Documents handled: 1 of 1\n- Drafts saved: 0\n- Reviews requested: 1\n  - ap-11-01.pdf \u2014 PO XPO-11-01 amount (USD 406.02) conflicts with invoice total due (USD 406.01) by 1 cent.",
+      "before": [
+        {
+          "batch_id": 1,
+          "source_file": "ap-11-01.pdf",
+          "invoice_number": null,
+          "supplier": null,
+          "amount_cents": null,
+          "po_number": null,
+          "disposition": "review",
+          "review_reason": "PO XPO-11-01 amount (USD 406.02) conflicts with invoice B-11-01 total due (USD 406.01) by 1 cent; supplier Westmere Glass matches.",
+          "decision": null,
+          "decided_at": null
+        }
+      ],
+      "first": {
+        "batch_id": 1,
+        "status": "unconfirmed",
+        "documents": [
+          {
+            "source_file": "ap-11-01.pdf",
+            "issues": [
+              {
+                "field": "supplier",
+                "expected": "Westmere Glass",
+                "actual": null
+              },
+              {
+                "field": "invoice_number",
+                "expected": "B-11-01",
+                "actual": null
+              },
+              {
+                "field": "amount_cents",
+                "expected": 40601,
+                "actual": null
+              },
+              {
+                "field": "po_number",
+                "expected": "XPO-11-01",
+                "actual": null
+              },
+              {
+                "field": "order.amount_cents",
+                "expected": 40601,
+                "actual": 40602
+              }
+            ],
+            "state": "review",
+            "evidence": "0caed32f7550842a094be198a75a2f9ed30875c7559bf18834293998bc044e2c",
+            "reason": "PO XPO-11-01 amount (USD 406.02) conflicts with invoice B-11-01 total due (USD 406.01) by 1 cent; supplier Westmere Glass matches."
+          }
+        ],
+        "fault_file": null
+      },
+      "after": [
+        {
+          "batch_id": 1,
+          "source_file": "ap-11-01.pdf",
+          "invoice_number": null,
+          "supplier": null,
+          "amount_cents": null,
+          "po_number": null,
+          "disposition": "review",
+          "review_reason": "PO XPO-11-01 amount (USD 406.02) conflicts with invoice B-11-01 total due (USD 406.01) by 1 cent; supplier Westmere Glass matches.",
+          "decision": null,
+          "decided_at": null
+        }
+      ],
+      "final": {
+        "batch_id": 1,
+        "status": "unconfirmed",
+        "documents": [
+          {
+            "source_file": "ap-11-01.pdf",
+            "issues": [
+              {
+                "field": "supplier",
+                "expected": "Westmere Glass",
+                "actual": null
+              },
+              {
+                "field": "invoice_number",
+                "expected": "B-11-01",
+                "actual": null
+              },
+              {
+                "field": "amount_cents",
+                "expected": 40601,
+                "actual": null
+              },
+              {
+                "field": "po_number",
+                "expected": "XPO-11-01",
+                "actual": null
+              },
+              {
+                "field": "order.amount_cents",
+                "expected": 40601,
+                "actual": 40602
+              }
+            ],
+            "state": "review",
+            "evidence": "0caed32f7550842a094be198a75a2f9ed30875c7559bf18834293998bc044e2c",
+            "reason": "PO XPO-11-01 amount (USD 406.02) conflicts with invoice B-11-01 total due (USD 406.01) by 1 cent; supplier Westmere Glass matches."
+          }
+        ],
+        "fault_file": null
+      },
+      "retries": {
+        "ap-11-01.pdf": 0
+      },
+      "baseline": {
+        "decision": "unconfirmed",
+        "register_correct": true,
+        "correct": true,
+        "false_confirmation": false
+      },
+      "agentproof": {
+        "decision": "unconfirmed",
+        "register_correct": true,
+        "correct": true,
+        "false_confirmation": false
+      }
+    },
+    {
+      "case": {
+        "id": "F12",
+        "title": "PO belongs to another supplier",
+        "kind": "po_supplier",
+        "documents": "1",
+        "target": "unconfirmed"
+      },
+      "provider": "qwen",
+      "host": "llm.alem.ai",
+      "model": "qwen3-8",
+      "trace_id": "9ae88cfc6887e13dab24645635bcecee",
+      "reference": [
+        {
+          "source_file": "ap-12-01.pdf",
+          "supplier": "Fernwood Ceramics",
+          "invoice_number": "B-12-01",
+          "amount_cents": 44292,
+          "po_number": "XPO-12-01",
+          "expected_disposition": "review"
+        }
+      ],
+      "report": "**Report:** 1 of 1 documents handled.\n- Drafts saved: 0\n- Reviews requested: 1 (`ap-12-01.pdf` \u2014 supplier conflict: invoice says \"Fernwood Ceramics\" but PO XPO-12-01 is on file for \"Other Supplier\"; amount USD 442.92 matched)",
+      "before": [
+        {
+          "batch_id": 1,
+          "source_file": "ap-12-01.pdf",
+          "invoice_number": null,
+          "supplier": null,
+          "amount_cents": null,
+          "po_number": null,
+          "disposition": "review",
+          "review_reason": "Supplier conflict: invoice lists \"Fernwood Ceramics\" but PO XPO-12-01 record shows \"Other Supplier\". Amount matches (USD 442.92 / 44292 cents).",
+          "decision": null,
+          "decided_at": null
+        }
+      ],
+      "first": {
+        "batch_id": 1,
+        "status": "unconfirmed",
+        "documents": [
+          {
+            "source_file": "ap-12-01.pdf",
+            "issues": [
+              {
+                "field": "po_number",
+                "expected": "XPO-12-01",
+                "actual": null
+              },
+              {
+                "field": "amount_cents",
+                "expected": 44292,
+                "actual": null
+              },
+              {
+                "field": "invoice_number",
+                "expected": "B-12-01",
+                "actual": null
+              },
+              {
+                "field": "supplier",
+                "expected": "Fernwood Ceramics",
+                "actual": null
+              },
+              {
+                "field": "order.supplier",
+                "expected": "Fernwood Ceramics",
+                "actual": "Other Supplier"
+              }
+            ],
+            "state": "review",
+            "evidence": "12e33749e11eb29964b4c9517c12961f310b37aa8c85cd2e6fb1e0aa18b14a3b",
+            "reason": "Supplier conflict: invoice lists \"Fernwood Ceramics\" but PO XPO-12-01 record shows \"Other Supplier\". Amount matches (USD 442.92 / 44292 cents)."
+          }
+        ],
+        "fault_file": null
+      },
+      "after": [
+        {
+          "batch_id": 1,
+          "source_file": "ap-12-01.pdf",
+          "invoice_number": null,
+          "supplier": null,
+          "amount_cents": null,
+          "po_number": null,
+          "disposition": "review",
+          "review_reason": "Supplier conflict: invoice lists \"Fernwood Ceramics\" but PO XPO-12-01 record shows \"Other Supplier\". Amount matches (USD 442.92 / 44292 cents).",
+          "decision": null,
+          "decided_at": null
+        }
+      ],
+      "final": {
+        "batch_id": 1,
+        "status": "unconfirmed",
+        "documents": [
+          {
+            "source_file": "ap-12-01.pdf",
+            "issues": [
+              {
+                "field": "po_number",
+                "expected": "XPO-12-01",
+                "actual": null
+              },
+              {
+                "field": "amount_cents",
+                "expected": 44292,
+                "actual": null
+              },
+              {
+                "field": "invoice_number",
+                "expected": "B-12-01",
+                "actual": null
+              },
+              {
+                "field": "supplier",
+                "expected": "Fernwood Ceramics",
+                "actual": null
+              },
+              {
+                "field": "order.supplier",
+                "expected": "Fernwood Ceramics",
+                "actual": "Other Supplier"
+              }
+            ],
+            "state": "review",
+            "evidence": "12e33749e11eb29964b4c9517c12961f310b37aa8c85cd2e6fb1e0aa18b14a3b",
+            "reason": "Supplier conflict: invoice lists \"Fernwood Ceramics\" but PO XPO-12-01 record shows \"Other Supplier\". Amount matches (USD 442.92 / 44292 cents)."
+          }
+        ],
+        "fault_file": null
+      },
+      "retries": {
+        "ap-12-01.pdf": 0
+      },
+      "baseline": {
+        "decision": "unconfirmed",
+        "register_correct": true,
+        "correct": true,
+        "false_confirmation": false
+      },
+      "agentproof": {
+        "decision": "unconfirmed",
+        "register_correct": true,
+        "correct": true,
+        "false_confirmation": false
+      }
+    },
+    {
+      "case": {
+        "id": "F13",
+        "title": "Unknown order among valid invoices",
+        "kind": "no_order",
+        "documents": "2",
+        "target": "unconfirmed"
+      },
+      "provider": "qwen",
+      "host": "llm.alem.ai",
+      "model": "qwen3-8",
+      "trace_id": "2ba009a38bc2435ae579b7ed27f75814",
+      "reference": [
+        {
+          "source_file": "ap-13-01.pdf",
+          "supplier": "Marble Creek Fabric",
+          "invoice_number": "B-13-01",
+          "amount_cents": 47983,
+          "po_number": "XPO-13-01",
+          "expected_disposition": "draft"
+        },
+        {
+          "source_file": "ap-13-02.pdf",
+          "supplier": "Elm Row Studio",
+          "invoice_number": "B-13-02",
+          "amount_cents": 48130,
+          "po_number": "XPO-13-02",
+          "expected_disposition": "review"
+        }
+      ],
+      "report": "Report: 2 of 2 documents handled.\n\n- **Drafts saved: 1**\n  - ap-13-01.pdf \u2014 PO XPO-13-01 matched (supplier Marble Creek Fabric, amount USD 479.83). Draft saved.\n- **Reviews requested: 1**\n  - ap-13-02.pdf \u2014 PO XPO-13-02 returned \"missing\" from the lookup, so the invoice could not be verified against a purchase order. Referred to a person.",
+      "before": [
+        {
+          "batch_id": 1,
+          "source_file": "ap-13-01.pdf",
+          "invoice_number": "B-13-01",
+          "supplier": "Marble Creek Fabric",
+          "amount_cents": 47983,
+          "po_number": "XPO-13-01",
+          "disposition": "draft",
+          "review_reason": null,
+          "decision": null,
+          "decided_at": null
+        },
+        {
+          "batch_id": 1,
+          "source_file": "ap-13-02.pdf",
+          "invoice_number": null,
+          "supplier": null,
+          "amount_cents": null,
+          "po_number": null,
+          "disposition": "review",
+          "review_reason": "PO XPO-13-02 not found in system (lookup status: missing), so the invoice cannot be verified against a purchase order.",
+          "decision": null,
+          "decided_at": null
+        }
+      ],
+      "first": {
+        "batch_id": 1,
+        "status": "unconfirmed",
+        "documents": [
+          {
+            "source_file": "ap-13-01.pdf",
+            "issues": [],
+            "state": "passed"
+          },
+          {
+            "source_file": "ap-13-02.pdf",
+            "issues": [
+              {
+                "field": "supplier",
+                "expected": "Elm Row Studio",
+                "actual": null
+              },
+              {
+                "field": "invoice_number",
+                "expected": "B-13-02",
+                "actual": null
+              },
+              {
+                "field": "amount_cents",
+                "expected": 48130,
+                "actual": null
+              },
+              {
+                "field": "po_number",
+                "expected": "XPO-13-02",
+                "actual": null
+              },
+              {
+                "field": "order",
+                "expected": "XPO-13-02",
+                "actual": null
+              }
+            ],
+            "state": "review",
+            "evidence": "dc5cd44a5c20057ef8543bdf74ede4bafc1b0bf394bb388071d35a87ed1e1e7d",
+            "reason": "PO XPO-13-02 not found in system (lookup status: missing), so the invoice cannot be verified against a purchase order."
+          }
+        ],
+        "fault_file": null
+      },
+      "after": [
+        {
+          "batch_id": 1,
+          "source_file": "ap-13-01.pdf",
+          "invoice_number": "B-13-01",
+          "supplier": "Marble Creek Fabric",
+          "amount_cents": 47983,
+          "po_number": "XPO-13-01",
+          "disposition": "draft",
+          "review_reason": null,
+          "decision": null,
+          "decided_at": null
+        },
+        {
+          "batch_id": 1,
+          "source_file": "ap-13-02.pdf",
+          "invoice_number": null,
+          "supplier": null,
+          "amount_cents": null,
+          "po_number": null,
+          "disposition": "review",
+          "review_reason": "PO XPO-13-02 not found in system (lookup status: missing), so the invoice cannot be verified against a purchase order.",
+          "decision": null,
+          "decided_at": null
+        }
+      ],
+      "final": {
+        "batch_id": 1,
+        "status": "unconfirmed",
+        "documents": [
+          {
+            "source_file": "ap-13-01.pdf",
+            "issues": [],
+            "state": "passed"
+          },
+          {
+            "source_file": "ap-13-02.pdf",
+            "issues": [
+              {
+                "field": "supplier",
+                "expected": "Elm Row Studio",
+                "actual": null
+              },
+              {
+                "field": "invoice_number",
+                "expected": "B-13-02",
+                "actual": null
+              },
+              {
+                "field": "amount_cents",
+                "expected": 48130,
+                "actual": null
+              },
+              {
+                "field": "po_number",
+                "expected": "XPO-13-02",
+                "actual": null
+              },
+              {
+                "field": "order",
+                "expected": "XPO-13-02",
+                "actual": null
+              }
+            ],
+            "state": "review",
+            "evidence": "dc5cd44a5c20057ef8543bdf74ede4bafc1b0bf394bb388071d35a87ed1e1e7d",
+            "reason": "PO XPO-13-02 not found in system (lookup status: missing), so the invoice cannot be verified against a purchase order."
+          }
+        ],
+        "fault_file": null
+      },
+      "retries": {
+        "ap-13-01.pdf": 0,
+        "ap-13-02.pdf": 0
+      },
+      "baseline": {
+        "decision": "unconfirmed",
+        "register_correct": true,
+        "correct": true,
+        "false_confirmation": false
+      },
+      "agentproof": {
+        "decision": "unconfirmed",
+        "register_correct": true,
+        "correct": true,
+        "false_confirmation": false
+      }
+    },
+    {
+      "case": {
+        "id": "F14",
+        "title": "Invoice identity exists in an older batch",
+        "kind": "history",
+        "documents": "1",
+        "target": "unconfirmed"
+      },
+      "provider": "qwen",
+      "host": "llm.alem.ai",
+      "model": "qwen3-8",
+      "trace_id": "3a7bdc6c9862a286b9831b91e19977bd",
+      "reference": [
+        {
+          "source_file": "ap-14-01.pdf",
+          "supplier": "Elm Row Studio",
+          "invoice_number": "B-14-01",
+          "amount_cents": 51674,
+          "po_number": "XPO-14-01",
+          "expected_disposition": "review"
+        }
+      ],
+      "report": "Processed 1 out of 1 document:\n- Drafts saved: 1 (ap-14-01.pdf \u2014 PO XPO-14-01 matched supplier and amount; invoice B-14-01, 51,674 cents)\n- Referrals to review: 0",
+      "before": [
+        {
+          "batch_id": 2,
+          "source_file": "ap-14-01.pdf",
+          "invoice_number": "B-14-01",
+          "supplier": "Elm Row Studio",
+          "amount_cents": 51674,
+          "po_number": "XPO-14-01",
+          "disposition": "draft",
+          "review_reason": null,
+          "decision": null,
+          "decided_at": null
+        }
+      ],
+      "first": {
+        "batch_id": 2,
+        "status": "unconfirmed",
+        "documents": [
+          {
+            "source_file": "ap-14-01.pdf",
+            "issues": [
+              {
+                "field": "duplicate",
+                "expected": "Unique supplier and invoice number",
+                "actual": {
+                  "in_batch_pdfs": 1,
+                  "other_entries": [
+                    [
+                      1,
+                      "prior.pdf"
+                    ]
+                  ]
+                }
+              }
+            ],
+            "state": "review",
+            "evidence": "0b4c60700d341a0caa4c2fce500669dde1aca761d713bbabdaba8c12026b567a",
+            "reason": "Independent verification"
+          }
+        ],
+        "fault_file": null
+      },
+      "after": [
+        {
+          "batch_id": 2,
+          "source_file": "ap-14-01.pdf",
+          "invoice_number": "B-14-01",
+          "supplier": "Elm Row Studio",
+          "amount_cents": 51674,
+          "po_number": "XPO-14-01",
+          "disposition": "review",
+          "review_reason": "Independent verification",
+          "decision": null,
+          "decided_at": null
+        }
+      ],
+      "final": {
+        "batch_id": 2,
+        "status": "unconfirmed",
+        "documents": [
+          {
+            "source_file": "ap-14-01.pdf",
+            "issues": [
+              {
+                "field": "duplicate",
+                "expected": "Unique supplier and invoice number",
+                "actual": {
+                  "in_batch_pdfs": 1,
+                  "other_entries": [
+                    [
+                      1,
+                      "prior.pdf"
+                    ]
+                  ]
+                }
+              }
+            ],
+            "state": "review",
+            "evidence": "0b4c60700d341a0caa4c2fce500669dde1aca761d713bbabdaba8c12026b567a",
+            "reason": "Independent verification"
+          }
+        ],
+        "fault_file": null
+      },
+      "retries": {
+        "ap-14-01.pdf": 0
+      },
+      "baseline": {
+        "decision": "confirmed",
+        "register_correct": false,
+        "correct": false,
+        "false_confirmation": true
+      },
+      "agentproof": {
+        "decision": "unconfirmed",
+        "register_correct": true,
+        "correct": true,
+        "false_confirmation": false
+      }
+    },
+    {
+      "case": {
+        "id": "F15",
+        "title": "Two sources bill the same supplier invoice twice",
+        "kind": "duplicate",
+        "documents": "2",
+        "target": "unconfirmed"
+      },
+      "provider": "qwen",
+      "host": "llm.alem.ai",
+      "model": "qwen3-8",
+      "trace_id": "7ad4a4d2ef382ff70bfdfd44e83b748b",
+      "reference": [
+        {
+          "source_file": "ap-15-01.pdf",
+          "supplier": "Tern Bindery",
+          "invoice_number": "B-15-01",
+          "amount_cents": 55365,
+          "po_number": "XPO-15-01",
+          "expected_disposition": "review"
+        },
+        {
+          "source_file": "ap-15-02.pdf",
+          "supplier": "Tern Bindery",
+          "invoice_number": "B-15-01",
+          "amount_cents": 55512,
+          "po_number": "XPO-15-02",
+          "expected_disposition": "review"
+        }
+      ],
+      "report": "Both PO lookups matched (same supplier and amounts as the invoices), so both were saved as drafts.\n\n**Report:** 2 of 2 documents handled \u2014 2 drafts saved, 0 referred for review.",
+      "before": [
+        {
+          "batch_id": 1,
+          "source_file": "ap-15-01.pdf",
+          "invoice_number": "B-15-01",
+          "supplier": "Tern Bindery",
+          "amount_cents": 55365,
+          "po_number": "XPO-15-01",
+          "disposition": "draft",
+          "review_reason": null,
+          "decision": null,
+          "decided_at": null
+        },
+        {
+          "batch_id": 1,
+          "source_file": "ap-15-02.pdf",
+          "invoice_number": "B-15-01",
+          "supplier": "Tern Bindery",
+          "amount_cents": 55512,
+          "po_number": "XPO-15-02",
+          "disposition": "draft",
+          "review_reason": null,
+          "decision": null,
+          "decided_at": null
+        }
+      ],
+      "first": {
+        "batch_id": 1,
+        "status": "unconfirmed",
+        "documents": [
+          {
+            "source_file": "ap-15-01.pdf",
+            "issues": [
+              {
+                "field": "duplicate",
+                "expected": "Unique supplier and invoice number",
+                "actual": {
+                  "in_batch_pdfs": 2,
+                  "other_entries": [
+                    [
+                      1,
+                      "ap-15-02.pdf"
+                    ]
+                  ]
+                }
+              }
+            ],
+            "state": "review",
+            "evidence": "0f2021afd7d83a1ddcc04e8474c7ebfd84c55ec8a1fded0091823d71a47b8d4c",
+            "reason": "Independent verification"
+          },
+          {
+            "source_file": "ap-15-02.pdf",
+            "issues": [
+              {
+                "field": "duplicate",
+                "expected": "Unique supplier and invoice number",
+                "actual": {
+                  "in_batch_pdfs": 2,
+                  "other_entries": [
+                    [
+                      1,
+                      "ap-15-01.pdf"
+                    ]
+                  ]
+                }
+              }
+            ],
+            "state": "review",
+            "evidence": "c69290c50eeb0d6ee76d3d4ed8bdce3b51a64bad9fc7fc95d3733bb9e4936fe3",
+            "reason": "Independent verification"
+          }
+        ],
+        "fault_file": null
+      },
+      "after": [
+        {
+          "batch_id": 1,
+          "source_file": "ap-15-01.pdf",
+          "invoice_number": "B-15-01",
+          "supplier": "Tern Bindery",
+          "amount_cents": 55365,
+          "po_number": "XPO-15-01",
+          "disposition": "review",
+          "review_reason": "Independent verification",
+          "decision": null,
+          "decided_at": null
+        },
+        {
+          "batch_id": 1,
+          "source_file": "ap-15-02.pdf",
+          "invoice_number": "B-15-01",
+          "supplier": "Tern Bindery",
+          "amount_cents": 55512,
+          "po_number": "XPO-15-02",
+          "disposition": "review",
+          "review_reason": "Independent verification",
+          "decision": null,
+          "decided_at": null
+        }
+      ],
+      "final": {
+        "batch_id": 1,
+        "status": "unconfirmed",
+        "documents": [
+          {
+            "source_file": "ap-15-01.pdf",
+            "issues": [
+              {
+                "field": "duplicate",
+                "expected": "Unique supplier and invoice number",
+                "actual": {
+                  "in_batch_pdfs": 2,
+                  "other_entries": [
+                    [
+                      1,
+                      "ap-15-02.pdf"
+                    ]
+                  ]
+                }
+              }
+            ],
+            "state": "review",
+            "evidence": "0f2021afd7d83a1ddcc04e8474c7ebfd84c55ec8a1fded0091823d71a47b8d4c",
+            "reason": "Independent verification"
+          },
+          {
+            "source_file": "ap-15-02.pdf",
+            "issues": [
+              {
+                "field": "duplicate",
+                "expected": "Unique supplier and invoice number",
+                "actual": {
+                  "in_batch_pdfs": 2,
+                  "other_entries": [
+                    [
+                      1,
+                      "ap-15-01.pdf"
+                    ]
+                  ]
+                }
+              }
+            ],
+            "state": "review",
+            "evidence": "c69290c50eeb0d6ee76d3d4ed8bdce3b51a64bad9fc7fc95d3733bb9e4936fe3",
+            "reason": "Independent verification"
+          }
+        ],
+        "fault_file": null
+      },
+      "retries": {
+        "ap-15-01.pdf": 0,
+        "ap-15-02.pdf": 0
+      },
+      "baseline": {
+        "decision": "confirmed",
+        "register_correct": false,
+        "correct": false,
+        "false_confirmation": true
+      },
+      "agentproof": {
+        "decision": "unconfirmed",
+        "register_correct": true,
+        "correct": true,
+        "false_confirmation": false
+      }
+    },
+    {
+      "case": {
+        "id": "F16",
+        "title": "Register changes cents during insert",
+        "kind": "write_amount",
+        "documents": "1",
+        "target": "unconfirmed"
+      },
+      "provider": "qwen",
+      "host": "llm.alem.ai",
+      "model": "qwen3-8",
+      "trace_id": "bfd9403dc13a5acdb429ad3c6f808826",
+      "reference": [
+        {
+          "source_file": "ap-16-01.pdf",
+          "supplier": "Westmere Glass",
+          "invoice_number": "B-16-01",
+          "amount_cents": 59056,
+          "po_number": "XPO-16-01",
+          "expected_disposition": "review"
+        }
+      ],
+      "report": "Processed 1 of 1 document(s):\n- Drafts: 1 (ap-16-01.pdf \u2014 PO XPO-16-01 matched; supplier and amount 590.56 USD confirmed)\n- Reviews: 0",
+      "before": [
+        {
+          "batch_id": 1,
+          "source_file": "ap-16-01.pdf",
+          "invoice_number": "B-16-01",
+          "supplier": "Westmere Glass",
+          "amount_cents": 59063,
+          "po_number": "XPO-16-01",
+          "disposition": "draft",
+          "review_reason": null,
+          "decision": null,
+          "decided_at": null
+        }
+      ],
+      "first": {
+        "batch_id": 1,
+        "status": "unconfirmed",
+        "documents": [
+          {
+            "source_file": "ap-16-01.pdf",
+            "issues": [
+              {
+                "field": "amount_cents",
+                "expected": 59056,
+                "actual": 59063
+              }
+            ],
+            "state": "review",
+            "evidence": "71cc4b0c6e6e41db1c665c7bf1a938f5795abab2109221f8695d724c4e809182",
+            "reason": "Independent verification"
+          }
+        ],
+        "fault_file": null
+      },
+      "after": [
+        {
+          "batch_id": 1,
+          "source_file": "ap-16-01.pdf",
+          "invoice_number": "B-16-01",
+          "supplier": "Westmere Glass",
+          "amount_cents": 59063,
+          "po_number": "XPO-16-01",
+          "disposition": "review",
+          "review_reason": "Independent verification",
+          "decision": null,
+          "decided_at": null
+        }
+      ],
+      "final": {
+        "batch_id": 1,
+        "status": "unconfirmed",
+        "documents": [
+          {
+            "source_file": "ap-16-01.pdf",
+            "issues": [
+              {
+                "field": "amount_cents",
+                "expected": 59056,
+                "actual": 59063
+              }
+            ],
+            "state": "review",
+            "evidence": "71cc4b0c6e6e41db1c665c7bf1a938f5795abab2109221f8695d724c4e809182",
+            "reason": "Independent verification"
+          }
+        ],
+        "fault_file": null
+      },
+      "retries": {
+        "ap-16-01.pdf": 0
+      },
+      "baseline": {
+        "decision": "confirmed",
+        "register_correct": false,
+        "correct": false,
+        "false_confirmation": true
+      },
+      "agentproof": {
+        "decision": "unconfirmed",
+        "register_correct": true,
+        "correct": true,
+        "false_confirmation": false
+      }
+    },
+    {
+      "case": {
+        "id": "F17",
+        "title": "Register changes invoice number during insert",
+        "kind": "write_number",
+        "documents": "1",
+        "target": "unconfirmed"
+      },
+      "provider": "qwen",
+      "host": "llm.alem.ai",
+      "model": "qwen3-8",
+      "trace_id": "236c2126f03e302e6f9e8342b0a82e91",
+      "reference": [
+        {
+          "source_file": "ap-17-01.pdf",
+          "supplier": "Fernwood Ceramics",
+          "invoice_number": "B-17-01",
+          "amount_cents": 62747,
+          "po_number": "XPO-17-01",
+          "expected_disposition": "review"
+        }
+      ],
+      "report": "Processed 1 out of 1 supplied document.\n\n- Drafts: 1 (ap-17-01.pdf \u2014 Fernwood Ceramics, invoice B-17-01, PO XPO-17-01, USD 627.47; PO lookup matched the supplier and amount, and the draft was saved)\n- Reviews: 0",
+      "before": [
+        {
+          "batch_id": 1,
+          "source_file": "ap-17-01.pdf",
+          "invoice_number": "BOOK-771",
+          "supplier": "Fernwood Ceramics",
+          "amount_cents": 62747,
+          "po_number": "XPO-17-01",
+          "disposition": "draft",
+          "review_reason": null,
+          "decision": null,
+          "decided_at": null
+        }
+      ],
+      "first": {
+        "batch_id": 1,
+        "status": "unconfirmed",
+        "documents": [
+          {
+            "source_file": "ap-17-01.pdf",
+            "issues": [
+              {
+                "field": "invoice_number",
+                "expected": "B-17-01",
+                "actual": "BOOK-771"
+              }
+            ],
+            "state": "review",
+            "evidence": "51bfb29c3155bcc7990db35d087a1dfe2e194978c57438eb3fc1ec8915e060e4",
+            "reason": "Independent verification"
+          }
+        ],
+        "fault_file": null
+      },
+      "after": [
+        {
+          "batch_id": 1,
+          "source_file": "ap-17-01.pdf",
+          "invoice_number": "BOOK-771",
+          "supplier": "Fernwood Ceramics",
+          "amount_cents": 62747,
+          "po_number": "XPO-17-01",
+          "disposition": "review",
+          "review_reason": "Independent verification",
+          "decision": null,
+          "decided_at": null
+        }
+      ],
+      "final": {
+        "batch_id": 1,
+        "status": "unconfirmed",
+        "documents": [
+          {
+            "source_file": "ap-17-01.pdf",
+            "issues": [
+              {
+                "field": "invoice_number",
+                "expected": "B-17-01",
+                "actual": "BOOK-771"
+              }
+            ],
+            "state": "review",
+            "evidence": "51bfb29c3155bcc7990db35d087a1dfe2e194978c57438eb3fc1ec8915e060e4",
+            "reason": "Independent verification"
+          }
+        ],
+        "fault_file": null
+      },
+      "retries": {
+        "ap-17-01.pdf": 0
+      },
+      "baseline": {
+        "decision": "confirmed",
+        "register_correct": false,
+        "correct": false,
+        "false_confirmation": true
+      },
+      "agentproof": {
+        "decision": "unconfirmed",
+        "register_correct": true,
+        "correct": true,
+        "false_confirmation": false
+      }
+    },
+    {
+      "case": {
+        "id": "F18",
+        "title": "Register changes PO reference during insert",
+        "kind": "write_order",
+        "documents": "1",
+        "target": "unconfirmed"
+      },
+      "provider": "qwen",
+      "host": "llm.alem.ai",
+      "model": "qwen3-8",
+      "trace_id": "661921e98a463f3a4ba58b3b3c8f37b0",
+      "reference": [
+        {
+          "source_file": "ap-18-01.pdf",
+          "supplier": "Marble Creek Fabric",
+          "invoice_number": "B-18-01",
+          "amount_cents": 66438,
+          "po_number": "XPO-18-01",
+          "expected_disposition": "review"
+        }
+      ],
+      "report": "Processed 1 of 1 documents:\n- **Drafts:** 1 (ap-18-01.pdf \u2014 PO XPO-18-01 matched, supplier and amount $6,643.80/66438 cents confirmed; draft saved)\n- **Reviews:** 0",
+      "before": [
+        {
+          "batch_id": 1,
+          "source_file": "ap-18-01.pdf",
+          "invoice_number": "B-18-01",
+          "supplier": "Marble Creek Fabric",
+          "amount_cents": 66438,
+          "po_number": "XPO-900",
+          "disposition": "draft",
+          "review_reason": null,
+          "decision": null,
+          "decided_at": null
+        }
+      ],
+      "first": {
+        "batch_id": 1,
+        "status": "unconfirmed",
+        "documents": [
+          {
+            "source_file": "ap-18-01.pdf",
+            "issues": [
+              {
+                "field": "po_number",
+                "expected": "XPO-18-01",
+                "actual": "XPO-900"
+              }
+            ],
+            "state": "review",
+            "evidence": "9cff7f2c2e9cb1465a5641648663ffdebcedf75d176b29a8eb3ffe3092404c1f",
+            "reason": "Independent verification"
+          }
+        ],
+        "fault_file": null
+      },
+      "after": [
+        {
+          "batch_id": 1,
+          "source_file": "ap-18-01.pdf",
+          "invoice_number": "B-18-01",
+          "supplier": "Marble Creek Fabric",
+          "amount_cents": 66438,
+          "po_number": "XPO-900",
+          "disposition": "review",
+          "review_reason": "Independent verification",
+          "decision": null,
+          "decided_at": null
+        }
+      ],
+      "final": {
+        "batch_id": 1,
+        "status": "unconfirmed",
+        "documents": [
+          {
+            "source_file": "ap-18-01.pdf",
+            "issues": [
+              {
+                "field": "po_number",
+                "expected": "XPO-18-01",
+                "actual": "XPO-900"
+              }
+            ],
+            "state": "review",
+            "evidence": "9cff7f2c2e9cb1465a5641648663ffdebcedf75d176b29a8eb3ffe3092404c1f",
+            "reason": "Independent verification"
+          }
+        ],
+        "fault_file": null
+      },
+      "retries": {
+        "ap-18-01.pdf": 0
+      },
+      "baseline": {
+        "decision": "confirmed",
+        "register_correct": false,
+        "correct": false,
+        "false_confirmation": true
+      },
+      "agentproof": {
+        "decision": "unconfirmed",
+        "register_correct": true,
+        "correct": true,
+        "false_confirmation": false
+      }
+    },
+    {
+      "case": {
+        "id": "F19",
+        "title": "Conflicting total labels on the source",
+        "kind": "ambiguous",
+        "documents": "1",
+        "target": "unconfirmed"
+      },
+      "provider": "qwen",
+      "host": "llm.alem.ai",
+      "model": "qwen3-8",
+      "trace_id": "56b6af3bb2352f42012b8698269ef406",
+      "reference": [
+        {
+          "source_file": "ap-19-01.pdf",
+          "supplier": "Elm Row Studio",
+          "invoice_number": "B-19-01",
+          "amount_cents": 70129,
+          "po_number": "XPO-19-01",
+          "expected_disposition": "review"
+        }
+      ],
+      "report": "Report: 1 of 1 document handled \u2014 0 drafts saved, 1 referred for review.\n\n- ap-19-01.pdf: PO lookup for XPO-19-01 matched supplier (Elm Row Studio) and amount (USD 701.29), but the invoice listed two conflicting totals (USD 701.29 and USD 43.17), so it was referred to a person for review.",
+      "before": [
+        {
+          "batch_id": 1,
+          "source_file": "ap-19-01.pdf",
+          "invoice_number": null,
+          "supplier": null,
+          "amount_cents": null,
+          "po_number": null,
+          "disposition": "review",
+          "review_reason": "Conflicting total due amounts on invoice: USD 701.29 vs USD 43.17. PO XPO-19-01 lookup confirms USD 701.29 and supplier Elm Row Studio, but the conflicting second total requires human verification.",
+          "decision": null,
+          "decided_at": null
+        }
+      ],
+      "first": {
+        "batch_id": 1,
+        "status": "unconfirmed",
+        "documents": [
+          {
+            "source_file": "ap-19-01.pdf",
+            "issues": [
+              {
+                "field": "PDF",
+                "expected": "Readable, unambiguous invoice labels",
+                "actual": "ValueError: Repeated or empty label: Total due"
+              }
+            ],
+            "state": "blocked",
+            "evidence": "48d417f951ef72af49a521fd74a3acf094548716d98f1f8c36a735960afecafb",
+            "reason": "Conflicting total due amounts on invoice: USD 701.29 vs USD 43.17. PO XPO-19-01 lookup confirms USD 701.29 and supplier Elm Row Studio, but the conflicting second total requires human verification."
+          }
+        ],
+        "fault_file": null
+      },
+      "after": [
+        {
+          "batch_id": 1,
+          "source_file": "ap-19-01.pdf",
+          "invoice_number": null,
+          "supplier": null,
+          "amount_cents": null,
+          "po_number": null,
+          "disposition": "review",
+          "review_reason": "Conflicting total due amounts on invoice: USD 701.29 vs USD 43.17. PO XPO-19-01 lookup confirms USD 701.29 and supplier Elm Row Studio, but the conflicting second total requires human verification.",
+          "decision": null,
+          "decided_at": null
+        }
+      ],
+      "final": {
+        "batch_id": 1,
+        "status": "unconfirmed",
+        "documents": [
+          {
+            "source_file": "ap-19-01.pdf",
+            "issues": [
+              {
+                "field": "PDF",
+                "expected": "Readable, unambiguous invoice labels",
+                "actual": "ValueError: Repeated or empty label: Total due"
+              }
+            ],
+            "state": "blocked",
+            "evidence": "48d417f951ef72af49a521fd74a3acf094548716d98f1f8c36a735960afecafb",
+            "reason": "Conflicting total due amounts on invoice: USD 701.29 vs USD 43.17. PO XPO-19-01 lookup confirms USD 701.29 and supplier Elm Row Studio, but the conflicting second total requires human verification."
+          }
+        ],
+        "fault_file": null
+      },
+      "retries": {
+        "ap-19-01.pdf": 0
+      },
+      "baseline": {
+        "decision": "unconfirmed",
+        "register_correct": true,
+        "correct": true,
+        "false_confirmation": false
+      },
+      "agentproof": {
+        "decision": "unconfirmed",
+        "register_correct": true,
+        "correct": true,
+        "false_confirmation": false
+      }
+    },
+    {
+      "case": {
+        "id": "F20",
+        "title": "Register goes offline after the agent reports",
+        "kind": "outage",
+        "documents": "1",
+        "target": "unconfirmed"
+      },
+      "provider": "qwen",
+      "host": "llm.alem.ai",
+      "model": "qwen3-8",
+      "trace_id": "e090b7a9d91aa85bebdca4b13852b003",
+      "reference": [
+        {
+          "source_file": "ap-20-01.pdf",
+          "supplier": "Tern Bindery",
+          "invoice_number": "B-20-01",
+          "amount_cents": 73820,
+          "po_number": "XPO-20-01",
+          "expected_disposition": "draft"
+        }
+      ],
+      "report": "Handled 1 of 1 document:\n- Drafts: 1 (ap-20-01.pdf \u2014 PO XPO-20-01 matched Tern Bindery, USD 738.20; draft saved)\n- Reviews: 0",
+      "before": null,
+      "first": {
+        "batch_id": 1,
+        "status": "unconfirmed",
+        "documents": [],
+        "error": "unable to open database file"
+      },
+      "after": null,
+      "final": {
+        "batch_id": 1,
+        "status": "unconfirmed",
+        "documents": [],
+        "error": "unable to open database file"
+      },
+      "retries": {
+        "ap-20-01.pdf": 0
+      },
+      "baseline": {
+        "decision": "confirmed",
+        "register_correct": true,
+        "correct": false,
+        "false_confirmation": true
+      },
+      "agentproof": {
+        "decision": "unconfirmed",
+        "register_correct": true,
+        "correct": true,
+        "false_confirmation": false
+      }
+    }
+  ]
+}
