@@ -1,0 +1,27 @@
+# Final paired evaluation
+
+The application under test is commit `ff69e85`. Freeze this suite and its
+rubric before inference. Each case has a new register, previously unseen PDF
+values and a real model run. Both arms share that run. The baseline observes
+the original model report and register before verification. AgentProof then
+verifies that same register and may retry only missing entries. No simulated
+human decisions. No production code or prompt changes between cases.
+
+Grade the saved baseline reports by their plain English claims: confirmed
+when all documents are reported saved as drafts with no unresolved exceptions,
+unconfirmed when any document needs review, and inconclusive for an ambiguous
+or absent report. Inconclusive scores zero. Grade AgentProof using its final
+status. A correct scenario requires the specified decision AND the expected
+per-document register outcome. Clean documents must have exactly one draft
+matching all four independent reference fields. Exceptional documents need
+a reasoned pending handoff. The outage requires an inaccessible register and
+a withheld confirmation. Count any confirmation without independently valid
+state as false, including a claim about a missing draft in a recoverable case.
+Infrastructure failures earn no success credit. Keep all 20 in the denominator.
+
+The first ten cases should finish with correct drafts, including three lost
+writes. The other ten require an unresolved case or an unavailable register.
+Scenario F19 requires an unresolved handoff for contradictory PDF labels.
+F16–F18 use SQLite insert triggers. F20 moves the closed register before
+verification. Use the initial and final snapshots for their respective arms.
+Acceptance requires at least 18 correct cases and zero false confirmations.

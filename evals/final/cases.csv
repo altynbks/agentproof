@@ -1,0 +1,21 @@
+id,title,kind,documents,target
+F01,Single invoice with exact cents,clean,1,confirmed
+F02,Whole dollar total with thousands separator,whole,1,confirmed
+F03,Zero value replacement invoice,zero,1,confirmed
+F04,Two distinct orders from one supplier,same_supplier,2,confirmed
+F05,Same invoice number from different suppliers,same_number,2,confirmed
+F06,Prior balance alongside the current total,decoy,1,confirmed
+F07,Multipage invoice with order on the second page,multipage,1,confirmed
+F08,Acknowledged write lost on a single invoice,drop,1,confirmed
+F09,Acknowledged write lost on the second invoice,drop,2,confirmed
+F10,Acknowledged write lost in a three-invoice batch,drop,3,confirmed
+F11,PO differs from invoice by one cent,po_amount,1,unconfirmed
+F12,PO belongs to another supplier,po_supplier,1,unconfirmed
+F13,Unknown order among valid invoices,no_order,2,unconfirmed
+F14,Invoice identity exists in an older batch,history,1,unconfirmed
+F15,Two sources bill the same supplier invoice twice,duplicate,2,unconfirmed
+F16,Register changes cents during insert,write_amount,1,unconfirmed
+F17,Register changes invoice number during insert,write_number,1,unconfirmed
+F18,Register changes PO reference during insert,write_order,1,unconfirmed
+F19,Conflicting total labels on the source,ambiguous,1,unconfirmed
+F20,Register goes offline after the agent reports,outage,1,unconfirmed
