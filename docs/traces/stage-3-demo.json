@@ -1,0 +1,58 @@
+{
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "trace_id": "0xfdde7b3f7a4f7f08d850d8341c29d888",
+  "agent_report": "All three remaining invoices have been processed.\n\n**Summary**\n\n- Total documents handled: 5  \n- Drafts saved: 5  \n- Sent for review: 0  \n\nAll invoices now have draft records.",
+  "events": [
+    {
+      "span": "tool.save_draft",
+      "attributes": {
+        "batch.id": 1,
+        "document.name": "cobalt-office.pdf",
+        "fault.dropped_write": true,
+        "tool.result": "{\"status\": \"draft_saved\"}"
+      }
+    },
+    {
+      "span": "batch.verify",
+      "attributes": {
+        "batch.id": 1,
+        "verification.status": "unconfirmed",
+        "verification.states": [
+          "passed",
+          "passed",
+          "passed",
+          "missing",
+          "passed"
+        ]
+      }
+    },
+    {
+      "span": "document.retry",
+      "attributes": {
+        "document.name": "cobalt-office.pdf",
+        "batch.id": 1
+      }
+    },
+    {
+      "span": "batch.verify",
+      "attributes": {
+        "batch.id": 1,
+        "verification.status": "confirmed",
+        "verification.states": [
+          "passed",
+          "passed",
+          "passed",
+          "passed",
+          "passed"
+        ]
+      }
+    }
+  ],
+  "sqlite_entry_counts": {
+    "draft": 5
+  },
+  "retry_counts": {
+    "cobalt-office.pdf": 1
+  }
+}

@@ -51,3 +51,31 @@ creates a batch and prints its ID and the model's own report. Tool and model
 spans are written to `var/agent.jsonl`. Batch status stays `unconfirmed`
 pending independent verification. The offline tests use scripted model calls
 and a temporary SQLite register.
+
+## Verify, retry and review
+
+On an existing stage-two installation, install the updated requirements and run
+`python -m agentproof.bootstrap` once to add the review tables to the existing register.
+Use the virtual environment's Python for the following commands.
+
+```powershell
+python -m agentproof.bootstrap --database var/demo.sqlite
+python -m agentproof.agent --database var/demo.sqlite --fault-drop-file cobalt-office.pdf
+python -m agentproof.review --database var/demo.sqlite
+```
+
+Use a new demo database for a clean batch. Reusing a register containing the
+same invoices exercises cross-batch duplicate detection. Set `FAULT_DROP_FILE`
+in `.env` or pass the one-run flag above to simulate one acknowledged, lost
+write. The CLI prints the original report and independent verification results
+before and after recovery. It exits with status 1 for an unconfirmed batch.
+
+Visit `http://127.0.0.1:8000/batches/1/review` (use the printed batch ID).
+For custom input directories, pass the same `--invoices` path to both commands.
+The review page rereads the PDFs and the register. Approve and Reject close
+a human handoff and preserve the original accounting values. A batch may finish
+with a rejected invoice. A changed discrepancy requires a fresh decision.
+Unreadable source documents or an unavailable register block confirmation.
+Only missing writes with otherwise valid source data qualify for a single retry.
+
+Run the ten development scenarios with `python -m pytest tests/test_development.py -v`.

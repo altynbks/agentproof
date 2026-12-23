@@ -6,3 +6,6 @@ opentelemetry-sdk==1.45.3
 pypdf==7.4.2
 python-dotenv==1.2.4
 pytest==9.2.0
+fastapi==0.168.4
+jinja2==3.1.6
+uvicorn==0.58.0

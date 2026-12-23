@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Batch {{ result.batch_id }} review</title>
+<main>
+<h1>Batch {{ result.batch_id }} review</h1>
+<p>Status: <strong>{{ result.status }}</strong></p>
+{% if result.fault_file %}<p>Test fault enabled: drop the first save for {{ result.fault_file }}.</p>{% endif %}
+{% if result.error %}<p role="alert">{{ result.error }}</p>{% endif %}
+{% for case in result.documents %}
+<section><h2>{{ case.source_file }}</h2><p>{{ case.state }}{% if case.reason %} — {{ case.reason }}{% endif %}</p>
+{% if case.issues %}<table><thead><tr><th>Check</th><th>Expected</th><th>Actual</th></tr></thead><tbody>
+{% for issue in case.issues %}<tr><td>{{ issue.field }}</td><td>{{ issue.expected }}</td><td>{{ issue.actual }}</td></tr>{% endfor %}
+</tbody></table>{% endif %}
+{% if case.state == "review" %}
+{% for action, label in [('approved','Approve'), ('rejected','Reject')] %}
+<form method="post" action="{{ url_for('decide', batch=result.batch_id, name=case.source_file, action=action) }}?evidence={{ case.evidence }}"><button>{{ label }}</button></form>
+{% endfor %}{% endif %}</section>
+{% endfor %}</main></html>

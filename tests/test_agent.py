@@ -30,7 +30,8 @@ def register(tmp_path):
         yield connection
 
 
-def test_clean_batch_scripted_tool_calls(register):
+@pytest.mark.parametrize("early_report", [False, True], ids=["normal", "premature-report"])
+def test_clean_batch_scripted_tool_calls(register, early_report):
     with (ROOT / "tests/reference/invoices.csv").open(newline="") as stream:
         invoices = list(csv.DictReader(stream))
     for invoice in invoices:
@@ -45,6 +46,11 @@ def test_clean_batch_scripted_tool_calls(register):
         if len(inputs) == 1:
             documents = json.loads(inputs[0]["content"])
             assert all(row["invoice_number"] in documents[row["source_file"]] for row in invoices)
+            if early_report:
+                return reply(text="All drafts saved.")
+            return reply(lookups)
+        if isinstance(inputs[-1], dict) and inputs[-1].get("role") == "user":
+            assert all(row["source_file"] in inputs[-1]["content"] for row in invoices)
             return reply(lookups)
         outputs = {item["call_id"]: json.loads(item["output"]) for item in inputs
                    if isinstance(item, dict) and item.get("type") == "function_call_output"}
@@ -66,7 +72,7 @@ def test_clean_batch_scripted_tool_calls(register):
     assert set(actual) == {tuple(row.values()) for row in invoices}
 
 
-def test_missing_order_handoff(register):
+def test_missing_order_handoff(register, tmp_path):
     source = "alder-paper.pdf"
     client = Mock()
     client.responses.create.side_effect = [
@@ -76,12 +82,13 @@ def test_missing_order_handoff(register):
         reply([tool("request_review", source_file=source, reason="Order missing")]),
         reply(text="One case referred."),
     ]
-    process_batch(register, ROOT / "data/invoices", client, "test-model", trace.get_tracer(__name__))
+    (tmp_path / source).write_bytes((ROOT / "data/invoices" / source).read_bytes())
+    process_batch(register, tmp_path, client, "test-model", trace.get_tracer(__name__))
     assert register.execute("SELECT disposition, review_reason FROM register_entries").fetchall() == [
         ("review", "Order missing")]
 
 
-def test_groq_round_trip(register):
+def test_groq_round_trip(register, tmp_path):
     client = Mock()
     source = "alder-paper.pdf"
     def respond(**request):
@@ -103,7 +110,8 @@ def test_groq_round_trip(register):
         return SimpleNamespace(choices=[SimpleNamespace(message=message, finish_reason="tool_calls")])
 
     client.chat.completions.create.side_effect = respond
-    _, report = process_batch(register, ROOT / "data/invoices", client, "test-model",
+    (tmp_path / source).write_bytes((ROOT / "data/invoices" / source).read_bytes())
+    _, report = process_batch(register, tmp_path, client, "test-model",
                               trace.get_tracer(__name__), provider="groq")
     assert report == "One draft saved."
     assert register.execute("SELECT source_file FROM register_entries").fetchall() == [(source,)]

@@ -41,3 +41,29 @@ CREATE TABLE IF NOT EXISTS register_entries (
 ) STRICT;
 
 CREATE INDEX IF NOT EXISTS register_invoice ON register_entries(supplier, invoice_number);
+
+CREATE TABLE IF NOT EXISTS batch_faults (
+    batch_id INTEGER PRIMARY KEY REFERENCES batches(id),
+    source_file TEXT NOT NULL
+) STRICT;
+
+-- Preserve the document identity even when the agent's handoff has no fields.
+CREATE TABLE IF NOT EXISTS verified_sources (
+    batch_id INTEGER NOT NULL,
+    source_file TEXT NOT NULL,
+    supplier TEXT NOT NULL,
+    invoice_number TEXT NOT NULL,
+    PRIMARY KEY (batch_id, source_file),
+    FOREIGN KEY (batch_id, source_file) REFERENCES documents(batch_id, source_file)
+) STRICT;
+CREATE INDEX IF NOT EXISTS verified_invoice ON verified_sources(supplier, invoice_number);
+
+CREATE TABLE IF NOT EXISTS review_receipts (
+    batch_id INTEGER NOT NULL,
+    source_file TEXT NOT NULL,
+    evidence TEXT NOT NULL,
+    decision TEXT NOT NULL CHECK (decision IN ('approved', 'rejected')),
+    decided_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (batch_id, source_file, evidence),
+    FOREIGN KEY (batch_id, source_file) REFERENCES register_entries(batch_id, source_file)
+) STRICT;
