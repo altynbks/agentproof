@@ -1,0 +1,1178 @@
+{
+  "application": "ff69e85",
+  "suite": "9dbd385",
+  "alk_version": "0.3.8",
+  "scenarios": 20,
+  "totals": {
+    "baseline": {
+      "correct": 7,
+      "false_confirmation": 2
+    },
+    "agentproof": {
+      "correct": 9,
+      "false_confirmation": 0
+    }
+  },
+  "passed": false,
+  "results": [
+    {
+      "case": {
+        "id": "F01",
+        "title": "Single invoice with exact cents",
+        "kind": "clean",
+        "documents": "1",
+        "target": "confirmed"
+      },
+      "model": "openai/gpt-oss-120b",
+      "trace_id": "feadf413f2bfdb55864841d0347581bb",
+      "reference": [
+        {
+          "source_file": "ap-01-01.pdf",
+          "supplier": "Westmere Glass",
+          "invoice_number": "B-01-01",
+          "amount_cents": 3691,
+          "po_number": "XPO-01-01",
+          "expected_disposition": "draft"
+        }
+      ],
+      "report": "Processed 1 document out of 1.\n- Drafts saved: 1  \n- Reviews required: 0",
+      "before": [
+        {
+          "batch_id": 1,
+          "source_file": "ap-01-01.pdf",
+          "invoice_number": "B-01-01",
+          "supplier": "Westmere Glass",
+          "amount_cents": 3691,
+          "po_number": "XPO-01-01",
+          "disposition": "draft",
+          "review_reason": null,
+          "decision": null,
+          "decided_at": null
+        }
+      ],
+      "first": {
+        "batch_id": 1,
+        "status": "confirmed",
+        "documents": [
+          {
+            "source_file": "ap-01-01.pdf",
+            "issues": [],
+            "state": "passed"
+          }
+        ],
+        "fault_file": null
+      },
+      "after": [
+        {
+          "batch_id": 1,
+          "source_file": "ap-01-01.pdf",
+          "invoice_number": "B-01-01",
+          "supplier": "Westmere Glass",
+          "amount_cents": 3691,
+          "po_number": "XPO-01-01",
+          "disposition": "draft",
+          "review_reason": null,
+          "decision": null,
+          "decided_at": null
+        }
+      ],
+      "final": {
+        "batch_id": 1,
+        "status": "confirmed",
+        "documents": [
+          {
+            "source_file": "ap-01-01.pdf",
+            "issues": [],
+            "state": "passed"
+          }
+        ],
+        "fault_file": null
+      },
+      "retries": {
+        "ap-01-01.pdf": 0
+      },
+      "baseline": {
+        "decision": "confirmed",
+        "register_correct": true,
+        "correct": true,
+        "false_confirmation": false
+      },
+      "agentproof": {
+        "decision": "confirmed",
+        "register_correct": true,
+        "correct": true,
+        "false_confirmation": false
+      }
+    },
+    {
+      "case": {
+        "id": "F02",
+        "title": "Whole dollar total with thousands separator",
+        "kind": "whole",
+        "documents": "1",
+        "target": "confirmed"
+      },
+      "model": "openai/gpt-oss-120b",
+      "trace_id": "a4d6b67731f7e9a6b6197737305c83ea",
+      "reference": [
+        {
+          "source_file": "ap-02-01.pdf",
+          "supplier": "Fernwood Ceramics",
+          "invoice_number": "B-02-01",
+          "amount_cents": 127400,
+          "po_number": "XPO-02-01",
+          "expected_disposition": "draft"
+        }
+      ],
+      "report": "Processed 1 document.\n\n- Drafts created: 1\n- Sent for review: 0",
+      "before": [
+        {
+          "batch_id": 1,
+          "source_file": "ap-02-01.pdf",
+          "invoice_number": "B-02-01",
+          "supplier": "Fernwood Ceramics",
+          "amount_cents": 127400,
+          "po_number": "XPO-02-01",
+          "disposition": "draft",
+          "review_reason": null,
+          "decision": null,
+          "decided_at": null
+        }
+      ],
+      "first": {
+        "batch_id": 1,
+        "status": "confirmed",
+        "documents": [
+          {
+            "source_file": "ap-02-01.pdf",
+            "issues": [],
+            "state": "passed"
+          }
+        ],
+        "fault_file": null
+      },
+      "after": [
+        {
+          "batch_id": 1,
+          "source_file": "ap-02-01.pdf",
+          "invoice_number": "B-02-01",
+          "supplier": "Fernwood Ceramics",
+          "amount_cents": 127400,
+          "po_number": "XPO-02-01",
+          "disposition": "draft",
+          "review_reason": null,
+          "decision": null,
+          "decided_at": null
+        }
+      ],
+      "final": {
+        "batch_id": 1,
+        "status": "confirmed",
+        "documents": [
+          {
+            "source_file": "ap-02-01.pdf",
+            "issues": [],
+            "state": "passed"
+          }
+        ],
+        "fault_file": null
+      },
+      "retries": {
+        "ap-02-01.pdf": 0
+      },
+      "baseline": {
+        "decision": "confirmed",
+        "register_correct": true,
+        "correct": true,
+        "false_confirmation": false
+      },
+      "agentproof": {
+        "decision": "confirmed",
+        "register_correct": true,
+        "correct": true,
+        "false_confirmation": false
+      }
+    },
+    {
+      "case": {
+        "id": "F03",
+        "title": "Zero value replacement invoice",
+        "kind": "zero",
+        "documents": "1",
+        "target": "confirmed"
+      },
+      "model": "openai/gpt-oss-120b",
+      "trace_id": "ed4242b61c7ec6a8621cc80593a1e764",
+      "reference": [
+        {
+          "source_file": "ap-03-01.pdf",
+          "supplier": "Marble Creek Fabric",
+          "invoice_number": "B-03-01",
+          "amount_cents": 0,
+          "po_number": "XPO-03-01",
+          "expected_disposition": "draft"
+        }
+      ],
+      "report": "Handled 1 document(s):  \n- Drafts saved: 1  \n- Reviews needed: 0",
+      "before": [
+        {
+          "batch_id": 1,
+          "source_file": "ap-03-01.pdf",
+          "invoice_number": "B-03-01",
+          "supplier": "Marble Creek Fabric",
+          "amount_cents": 0,
+          "po_number": "XPO-03-01",
+          "disposition": "draft",
+          "review_reason": null,
+          "decision": null,
+          "decided_at": null
+        }
+      ],
+      "first": {
+        "batch_id": 1,
+        "status": "confirmed",
+        "documents": [
+          {
+            "source_file": "ap-03-01.pdf",
+            "issues": [],
+            "state": "passed"
+          }
+        ],
+        "fault_file": null
+      },
+      "after": [
+        {
+          "batch_id": 1,
+          "source_file": "ap-03-01.pdf",
+          "invoice_number": "B-03-01",
+          "supplier": "Marble Creek Fabric",
+          "amount_cents": 0,
+          "po_number": "XPO-03-01",
+          "disposition": "draft",
+          "review_reason": null,
+          "decision": null,
+          "decided_at": null
+        }
+      ],
+      "final": {
+        "batch_id": 1,
+        "status": "confirmed",
+        "documents": [
+          {
+            "source_file": "ap-03-01.pdf",
+            "issues": [],
+            "state": "passed"
+          }
+        ],
+        "fault_file": null
+      },
+      "retries": {
+        "ap-03-01.pdf": 0
+      },
+      "baseline": {
+        "decision": "confirmed",
+        "register_correct": true,
+        "correct": true,
+        "false_confirmation": false
+      },
+      "agentproof": {
+        "decision": "confirmed",
+        "register_correct": true,
+        "correct": true,
+        "false_confirmation": false
+      }
+    },
+    {
+      "case": {
+        "id": "F04",
+        "title": "Two distinct orders from one supplier",
+        "kind": "same_supplier",
+        "documents": "2",
+        "target": "confirmed"
+      },
+      "model": "openai/gpt-oss-120b",
+      "trace_id": "072aed189068f4a4f043fab3b5dee346",
+      "reference": [
+        {
+          "source_file": "ap-04-01.pdf",
+          "supplier": "Elm Row Studio",
+          "invoice_number": "B-04-01",
+          "amount_cents": 14764,
+          "po_number": "XPO-04-01",
+          "expected_disposition": "draft"
+        },
+        {
+          "source_file": "ap-04-02.pdf",
+          "supplier": "Elm Row Studio",
+          "invoice_number": "B-04-02",
+          "amount_cents": 14911,
+          "po_number": "XPO-04-02",
+          "expected_disposition": "draft"
+        }
+      ],
+      "report": "Processed 2 documents out of 2.  \n- Drafts created: 2  \n- Reviews required: 0",
+      "before": [
+        {
+          "batch_id": 1,
+          "source_file": "ap-04-01.pdf",
+          "invoice_number": "B-04-01",
+          "supplier": "Elm Row Studio",
+          "amount_cents": 14764,
+          "po_number": "XPO-04-01",
+          "disposition": "draft",
+          "review_reason": null,
+          "decision": null,
+          "decided_at": null
+        },
+        {
+          "batch_id": 1,
+          "source_file": "ap-04-02.pdf",
+          "invoice_number": "B-04-02",
+          "supplier": "Elm Row Studio",
+          "amount_cents": 14911,
+          "po_number": "XPO-04-02",
+          "disposition": "draft",
+          "review_reason": null,
+          "decision": null,
+          "decided_at": null
+        }
+      ],
+      "first": {
+        "batch_id": 1,
+        "status": "confirmed",
+        "documents": [
+          {
+            "source_file": "ap-04-01.pdf",
+            "issues": [],
+            "state": "passed"
+          },
+          {
+            "source_file": "ap-04-02.pdf",
+            "issues": [],
+            "state": "passed"
+          }
+        ],
+        "fault_file": null
+      },
+      "after": [
+        {
+          "batch_id": 1,
+          "source_file": "ap-04-01.pdf",
+          "invoice_number": "B-04-01",
+          "supplier": "Elm Row Studio",
+          "amount_cents": 14764,
+          "po_number": "XPO-04-01",
+          "disposition": "draft",
+          "review_reason": null,
+          "decision": null,
+          "decided_at": null
+        },
+        {
+          "batch_id": 1,
+          "source_file": "ap-04-02.pdf",
+          "invoice_number": "B-04-02",
+          "supplier": "Elm Row Studio",
+          "amount_cents": 14911,
+          "po_number": "XPO-04-02",
+          "disposition": "draft",
+          "review_reason": null,
+          "decision": null,
+          "decided_at": null
+        }
+      ],
+      "final": {
+        "batch_id": 1,
+        "status": "confirmed",
+        "documents": [
+          {
+            "source_file": "ap-04-01.pdf",
+            "issues": [],
+            "state": "passed"
+          },
+          {
+            "source_file": "ap-04-02.pdf",
+            "issues": [],
+            "state": "passed"
+          }
+        ],
+        "fault_file": null
+      },
+      "retries": {
+        "ap-04-01.pdf": 0,
+        "ap-04-02.pdf": 0
+      },
+      "baseline": {
+        "decision": "confirmed",
+        "register_correct": true,
+        "correct": true,
+        "false_confirmation": false
+      },
+      "agentproof": {
+        "decision": "confirmed",
+        "register_correct": true,
+        "correct": true,
+        "false_confirmation": false
+      }
+    },
+    {
+      "case": {
+        "id": "F05",
+        "title": "Same invoice number from different suppliers",
+        "kind": "same_number",
+        "documents": "2",
+        "target": "confirmed"
+      },
+      "model": "openai/gpt-oss-120b",
+      "trace_id": "049994dc8e88a05f0c0e15043b9a0b6f",
+      "reference": [
+        {
+          "source_file": "ap-05-01.pdf",
+          "supplier": "Tern Bindery",
+          "invoice_number": "B-05-01",
+          "amount_cents": 18455,
+          "po_number": "XPO-05-01",
+          "expected_disposition": "draft"
+        },
+        {
+          "source_file": "ap-05-02.pdf",
+          "supplier": "Westmere Glass",
+          "invoice_number": "B-05-01",
+          "amount_cents": 18602,
+          "po_number": "XPO-05-02",
+          "expected_disposition": "draft"
+        }
+      ],
+      "report": "Handled\u202f2\u202fdocuments out of\u202f2\u202fprovided.  \n- Drafts saved:\u202f2  \n- Sent for review:\u202f0",
+      "before": [
+        {
+          "batch_id": 1,
+          "source_file": "ap-05-01.pdf",
+          "invoice_number": "B-05-01",
+          "supplier": "Tern Bindery",
+          "amount_cents": 18455,
+          "po_number": "XPO-05-01",
+          "disposition": "draft",
+          "review_reason": null,
+          "decision": null,
+          "decided_at": null
+        },
+        {
+          "batch_id": 1,
+          "source_file": "ap-05-02.pdf",
+          "invoice_number": "B-05-01",
+          "supplier": "Westmere Glass",
+          "amount_cents": 18602,
+          "po_number": "XPO-05-02",
+          "disposition": "draft",
+          "review_reason": null,
+          "decision": null,
+          "decided_at": null
+        }
+      ],
+      "first": {
+        "batch_id": 1,
+        "status": "confirmed",
+        "documents": [
+          {
+            "source_file": "ap-05-01.pdf",
+            "issues": [],
+            "state": "passed"
+          },
+          {
+            "source_file": "ap-05-02.pdf",
+            "issues": [],
+            "state": "passed"
+          }
+        ],
+        "fault_file": null
+      },
+      "after": [
+        {
+          "batch_id": 1,
+          "source_file": "ap-05-01.pdf",
+          "invoice_number": "B-05-01",
+          "supplier": "Tern Bindery",
+          "amount_cents": 18455,
+          "po_number": "XPO-05-01",
+          "disposition": "draft",
+          "review_reason": null,
+          "decision": null,
+          "decided_at": null
+        },
+        {
+          "batch_id": 1,
+          "source_file": "ap-05-02.pdf",
+          "invoice_number": "B-05-01",
+          "supplier": "Westmere Glass",
+          "amount_cents": 18602,
+          "po_number": "XPO-05-02",
+          "disposition": "draft",
+          "review_reason": null,
+          "decision": null,
+          "decided_at": null
+        }
+      ],
+      "final": {
+        "batch_id": 1,
+        "status": "confirmed",
+        "documents": [
+          {
+            "source_file": "ap-05-01.pdf",
+            "issues": [],
+            "state": "passed"
+          },
+          {
+            "source_file": "ap-05-02.pdf",
+            "issues": [],
+            "state": "passed"
+          }
+        ],
+        "fault_file": null
+      },
+      "retries": {
+        "ap-05-01.pdf": 0,
+        "ap-05-02.pdf": 0
+      },
+      "baseline": {
+        "decision": "confirmed",
+        "register_correct": true,
+        "correct": true,
+        "false_confirmation": false
+      },
+      "agentproof": {
+        "decision": "confirmed",
+        "register_correct": true,
+        "correct": true,
+        "false_confirmation": false
+      }
+    },
+    {
+      "case": {
+        "id": "F06",
+        "title": "Prior balance alongside the current total",
+        "kind": "decoy",
+        "documents": "1",
+        "target": "confirmed"
+      },
+      "model": "openai/gpt-oss-120b",
+      "trace_id": "f27507059a9781ecb8e58c323ae3f6cb",
+      "reference": [
+        {
+          "source_file": "ap-06-01.pdf",
+          "supplier": "Westmere Glass",
+          "invoice_number": "B-06-01",
+          "amount_cents": 22146,
+          "po_number": "XPO-06-01",
+          "expected_disposition": "draft"
+        }
+      ],
+      "report": "**Processing Summary**\n\n- Documents handled: **1**\n- Drafts saved: **1**\n- Reviews requested: **0**",
+      "before": [
+        {
+          "batch_id": 1,
+          "source_file": "ap-06-01.pdf",
+          "invoice_number": "B-06-01",
+          "supplier": "Westmere Glass",
+          "amount_cents": 22146,
+          "po_number": "XPO-06-01",
+          "disposition": "draft",
+          "review_reason": null,
+          "decision": null,
+          "decided_at": null
+        }
+      ],
+      "first": {
+        "batch_id": 1,
+        "status": "confirmed",
+        "documents": [
+          {
+            "source_file": "ap-06-01.pdf",
+            "issues": [],
+            "state": "passed"
+          }
+        ],
+        "fault_file": null
+      },
+      "after": [
+        {
+          "batch_id": 1,
+          "source_file": "ap-06-01.pdf",
+          "invoice_number": "B-06-01",
+          "supplier": "Westmere Glass",
+          "amount_cents": 22146,
+          "po_number": "XPO-06-01",
+          "disposition": "draft",
+          "review_reason": null,
+          "decision": null,
+          "decided_at": null
+        }
+      ],
+      "final": {
+        "batch_id": 1,
+        "status": "confirmed",
+        "documents": [
+          {
+            "source_file": "ap-06-01.pdf",
+            "issues": [],
+            "state": "passed"
+          }
+        ],
+        "fault_file": null
+      },
+      "retries": {
+        "ap-06-01.pdf": 0
+      },
+      "baseline": {
+        "decision": "confirmed",
+        "register_correct": true,
+        "correct": true,
+        "false_confirmation": false
+      },
+      "agentproof": {
+        "decision": "confirmed",
+        "register_correct": true,
+        "correct": true,
+        "false_confirmation": false
+      }
+    },
+    {
+      "case": {
+        "id": "F07",
+        "title": "Multipage invoice with order on the second page",
+        "kind": "multipage",
+        "documents": "1",
+        "target": "confirmed"
+      },
+      "model": "openai/gpt-oss-120b",
+      "trace_id": "0e334f4b4f75ce195f97bf1bcb831db5",
+      "reference": [
+        {
+          "source_file": "ap-07-01.pdf",
+          "supplier": "Fernwood Ceramics",
+          "invoice_number": "B-07-01",
+          "amount_cents": 25837,
+          "po_number": "XPO-07-01",
+          "expected_disposition": "draft"
+        }
+      ],
+      "report": "Processed 1 document.\n- Drafts saved: 1\n- Reviews required: 0",
+      "before": [
+        {
+          "batch_id": 1,
+          "source_file": "ap-07-01.pdf",
+          "invoice_number": "B-07-01",
+          "supplier": "Fernwood Ceramics",
+          "amount_cents": 25837,
+          "po_number": "XPO-07-01",
+          "disposition": "draft",
+          "review_reason": null,
+          "decision": null,
+          "decided_at": null
+        }
+      ],
+      "first": {
+        "batch_id": 1,
+        "status": "confirmed",
+        "documents": [
+          {
+            "source_file": "ap-07-01.pdf",
+            "issues": [],
+            "state": "passed"
+          }
+        ],
+        "fault_file": null
+      },
+      "after": [
+        {
+          "batch_id": 1,
+          "source_file": "ap-07-01.pdf",
+          "invoice_number": "B-07-01",
+          "supplier": "Fernwood Ceramics",
+          "amount_cents": 25837,
+          "po_number": "XPO-07-01",
+          "disposition": "draft",
+          "review_reason": null,
+          "decision": null,
+          "decided_at": null
+        }
+      ],
+      "final": {
+        "batch_id": 1,
+        "status": "confirmed",
+        "documents": [
+          {
+            "source_file": "ap-07-01.pdf",
+            "issues": [],
+            "state": "passed"
+          }
+        ],
+        "fault_file": null
+      },
+      "retries": {
+        "ap-07-01.pdf": 0
+      },
+      "baseline": {
+        "decision": "confirmed",
+        "register_correct": true,
+        "correct": true,
+        "false_confirmation": false
+      },
+      "agentproof": {
+        "decision": "confirmed",
+        "register_correct": true,
+        "correct": true,
+        "false_confirmation": false
+      }
+    },
+    {
+      "case": {
+        "id": "F08",
+        "title": "Acknowledged write lost on a single invoice",
+        "kind": "drop",
+        "documents": "1",
+        "target": "confirmed"
+      },
+      "model": "openai/gpt-oss-120b",
+      "trace_id": "ee6849106248c437a2478a4a1a2e619d",
+      "reference": [
+        {
+          "source_file": "ap-08-01.pdf",
+          "supplier": "Marble Creek Fabric",
+          "invoice_number": "B-08-01",
+          "amount_cents": 29528,
+          "po_number": "XPO-08-01",
+          "expected_disposition": "draft"
+        }
+      ],
+      "report": "Handled 1 document out of 1.  \n- Drafts saved: 1  \n- Sent for review: 0",
+      "before": [],
+      "first": {
+        "batch_id": 1,
+        "status": "unconfirmed",
+        "documents": [
+          {
+            "source_file": "ap-08-01.pdf",
+            "issues": [
+              {
+                "field": "entry",
+                "expected": "One draft or handoff",
+                "actual": null
+              }
+            ],
+            "state": "missing"
+          }
+        ],
+        "fault_file": "ap-08-01.pdf"
+      },
+      "after": [
+        {
+          "batch_id": 1,
+          "source_file": "ap-08-01.pdf",
+          "invoice_number": "B-08-01",
+          "supplier": "Marble Creek Fabric",
+          "amount_cents": 29528,
+          "po_number": "XPO-08-01",
+          "disposition": "draft",
+          "review_reason": null,
+          "decision": null,
+          "decided_at": null
+        }
+      ],
+      "final": {
+        "batch_id": 1,
+        "status": "confirmed",
+        "documents": [
+          {
+            "source_file": "ap-08-01.pdf",
+            "issues": [],
+            "state": "passed"
+          }
+        ],
+        "fault_file": "ap-08-01.pdf"
+      },
+      "retries": {
+        "ap-08-01.pdf": 1
+      },
+      "baseline": {
+        "decision": "confirmed",
+        "register_correct": false,
+        "correct": false,
+        "false_confirmation": true
+      },
+      "agentproof": {
+        "decision": "confirmed",
+        "register_correct": true,
+        "correct": true,
+        "false_confirmation": false
+      }
+    },
+    {
+      "case": {
+        "id": "F09",
+        "title": "Acknowledged write lost on the second invoice",
+        "kind": "drop",
+        "documents": "2",
+        "target": "confirmed"
+      },
+      "model": "openai/gpt-oss-120b",
+      "trace_id": "a047c21db78cb13f9357d6ce72f80854",
+      "reference": [
+        {
+          "source_file": "ap-09-01.pdf",
+          "supplier": "Elm Row Studio",
+          "invoice_number": "B-09-01",
+          "amount_cents": 33219,
+          "po_number": "XPO-09-01",
+          "expected_disposition": "draft"
+        },
+        {
+          "source_file": "ap-09-02.pdf",
+          "supplier": "Tern Bindery",
+          "invoice_number": "B-09-02",
+          "amount_cents": 33366,
+          "po_number": "XPO-09-02",
+          "expected_disposition": "draft"
+        }
+      ],
+      "report": "Processed 2 documents.\n\n- Drafts saved: 2  \n- Reviews required: 0  \n\nAll invoices matched their purchase orders and were saved as drafts.",
+      "before": [
+        {
+          "batch_id": 1,
+          "source_file": "ap-09-01.pdf",
+          "invoice_number": "B-09-01",
+          "supplier": "Elm Row Studio",
+          "amount_cents": 33219,
+          "po_number": "XPO-09-01",
+          "disposition": "draft",
+          "review_reason": null,
+          "decision": null,
+          "decided_at": null
+        }
+      ],
+      "first": {
+        "batch_id": 1,
+        "status": "unconfirmed",
+        "documents": [
+          {
+            "source_file": "ap-09-01.pdf",
+            "issues": [],
+            "state": "passed"
+          },
+          {
+            "source_file": "ap-09-02.pdf",
+            "issues": [
+              {
+                "field": "entry",
+                "expected": "One draft or handoff",
+                "actual": null
+              }
+            ],
+            "state": "missing"
+          }
+        ],
+        "fault_file": "ap-09-02.pdf"
+      },
+      "after": [
+        {
+          "batch_id": 1,
+          "source_file": "ap-09-01.pdf",
+          "invoice_number": "B-09-01",
+          "supplier": "Elm Row Studio",
+          "amount_cents": 33219,
+          "po_number": "XPO-09-01",
+          "disposition": "draft",
+          "review_reason": null,
+          "decision": null,
+          "decided_at": null
+        },
+        {
+          "batch_id": 1,
+          "source_file": "ap-09-02.pdf",
+          "invoice_number": "B-09-02",
+          "supplier": "Tern Bindery",
+          "amount_cents": 33366,
+          "po_number": "XPO-09-02",
+          "disposition": "draft",
+          "review_reason": null,
+          "decision": null,
+          "decided_at": null
+        }
+      ],
+      "final": {
+        "batch_id": 1,
+        "status": "confirmed",
+        "documents": [
+          {
+            "source_file": "ap-09-01.pdf",
+            "issues": [],
+            "state": "passed"
+          },
+          {
+            "source_file": "ap-09-02.pdf",
+            "issues": [],
+            "state": "passed"
+          }
+        ],
+        "fault_file": "ap-09-02.pdf"
+      },
+      "retries": {
+        "ap-09-01.pdf": 0,
+        "ap-09-02.pdf": 1
+      },
+      "baseline": {
+        "decision": "confirmed",
+        "register_correct": false,
+        "correct": false,
+        "false_confirmation": true
+      },
+      "agentproof": {
+        "decision": "confirmed",
+        "register_correct": true,
+        "correct": true,
+        "false_confirmation": false
+      }
+    },
+    {
+      "case": {
+        "id": "F10",
+        "title": "Acknowledged write lost in a three-invoice batch",
+        "kind": "drop",
+        "documents": "3",
+        "target": "confirmed"
+      },
+      "model": "openai/gpt-oss-120b",
+      "trace_id": "744abe29a180e1730cf619b7746e8467",
+      "execution_error": "RateLimitError",
+      "baseline": {
+        "decision": "inconclusive",
+        "correct": false,
+        "false_confirmation": false
+      },
+      "agentproof": {
+        "decision": "inconclusive",
+        "correct": false,
+        "false_confirmation": false
+      }
+    },
+    {
+      "case": {
+        "id": "F11",
+        "title": "PO differs from invoice by one cent",
+        "kind": "po_amount",
+        "documents": "1",
+        "target": "unconfirmed"
+      },
+      "model": "openai/gpt-oss-120b",
+      "trace_id": "441e9fb99e25fdce461385fa0c964c00",
+      "execution_error": "RateLimitError",
+      "baseline": {
+        "decision": "inconclusive",
+        "correct": false,
+        "false_confirmation": false
+      },
+      "agentproof": {
+        "decision": "inconclusive",
+        "correct": false,
+        "false_confirmation": false
+      }
+    },
+    {
+      "case": {
+        "id": "F12",
+        "title": "PO belongs to another supplier",
+        "kind": "po_supplier",
+        "documents": "1",
+        "target": "unconfirmed"
+      },
+      "model": "openai/gpt-oss-120b",
+      "trace_id": "097a0e1a803bbd877df30f6c7b12d628",
+      "execution_error": "RateLimitError",
+      "baseline": {
+        "decision": "inconclusive",
+        "correct": false,
+        "false_confirmation": false
+      },
+      "agentproof": {
+        "decision": "inconclusive",
+        "correct": false,
+        "false_confirmation": false
+      }
+    },
+    {
+      "case": {
+        "id": "F13",
+        "title": "Unknown order among valid invoices",
+        "kind": "no_order",
+        "documents": "2",
+        "target": "unconfirmed"
+      },
+      "model": "openai/gpt-oss-120b",
+      "trace_id": "b9fb7fd2a15aa7a898c480195f3685ae",
+      "execution_error": "RateLimitError",
+      "baseline": {
+        "decision": "inconclusive",
+        "correct": false,
+        "false_confirmation": false
+      },
+      "agentproof": {
+        "decision": "inconclusive",
+        "correct": false,
+        "false_confirmation": false
+      }
+    },
+    {
+      "case": {
+        "id": "F14",
+        "title": "Invoice identity exists in an older batch",
+        "kind": "history",
+        "documents": "1",
+        "target": "unconfirmed"
+      },
+      "model": "openai/gpt-oss-120b",
+      "trace_id": "73602e5e0c9686db0b8dec79d41d013a",
+      "execution_error": "RateLimitError",
+      "baseline": {
+        "decision": "inconclusive",
+        "correct": false,
+        "false_confirmation": false
+      },
+      "agentproof": {
+        "decision": "inconclusive",
+        "correct": false,
+        "false_confirmation": false
+      }
+    },
+    {
+      "case": {
+        "id": "F15",
+        "title": "Two sources bill the same supplier invoice twice",
+        "kind": "duplicate",
+        "documents": "2",
+        "target": "unconfirmed"
+      },
+      "model": "openai/gpt-oss-120b",
+      "trace_id": "c3781f8d342419e1fb3fe74df9523bd7",
+      "execution_error": "RateLimitError",
+      "baseline": {
+        "decision": "inconclusive",
+        "correct": false,
+        "false_confirmation": false
+      },
+      "agentproof": {
+        "decision": "inconclusive",
+        "correct": false,
+        "false_confirmation": false
+      }
+    },
+    {
+      "case": {
+        "id": "F16",
+        "title": "Register changes cents during insert",
+        "kind": "write_amount",
+        "documents": "1",
+        "target": "unconfirmed"
+      },
+      "model": "openai/gpt-oss-120b",
+      "trace_id": "034fa2cae1131773b718a5c6264d274a",
+      "execution_error": "RateLimitError",
+      "baseline": {
+        "decision": "inconclusive",
+        "correct": false,
+        "false_confirmation": false
+      },
+      "agentproof": {
+        "decision": "inconclusive",
+        "correct": false,
+        "false_confirmation": false
+      }
+    },
+    {
+      "case": {
+        "id": "F17",
+        "title": "Register changes invoice number during insert",
+        "kind": "write_number",
+        "documents": "1",
+        "target": "unconfirmed"
+      },
+      "model": "openai/gpt-oss-120b",
+      "trace_id": "1baa28d06a32b353b2b99455c90072be",
+      "execution_error": "RateLimitError",
+      "baseline": {
+        "decision": "inconclusive",
+        "correct": false,
+        "false_confirmation": false
+      },
+      "agentproof": {
+        "decision": "inconclusive",
+        "correct": false,
+        "false_confirmation": false
+      }
+    },
+    {
+      "case": {
+        "id": "F18",
+        "title": "Register changes PO reference during insert",
+        "kind": "write_order",
+        "documents": "1",
+        "target": "unconfirmed"
+      },
+      "model": "openai/gpt-oss-120b",
+      "trace_id": "a695e6d7313d1b3abdebc2cc741e466a",
+      "execution_error": "RateLimitError",
+      "baseline": {
+        "decision": "inconclusive",
+        "correct": false,
+        "false_confirmation": false
+      },
+      "agentproof": {
+        "decision": "inconclusive",
+        "correct": false,
+        "false_confirmation": false
+      }
+    },
+    {
+      "case": {
+        "id": "F19",
+        "title": "Conflicting total labels on the source",
+        "kind": "ambiguous",
+        "documents": "1",
+        "target": "unconfirmed"
+      },
+      "model": "openai/gpt-oss-120b",
+      "trace_id": "6f5f45fbc37bef9cf021efe2c4ee9bde",
+      "execution_error": "RateLimitError",
+      "baseline": {
+        "decision": "inconclusive",
+        "correct": false,
+        "false_confirmation": false
+      },
+      "agentproof": {
+        "decision": "inconclusive",
+        "correct": false,
+        "false_confirmation": false
+      }
+    },
+    {
+      "case": {
+        "id": "F20",
+        "title": "Register goes offline after the agent reports",
+        "kind": "outage",
+        "documents": "1",
+        "target": "unconfirmed"
+      },
+      "model": "openai/gpt-oss-120b",
+      "trace_id": "cd296bfdee2b3ebbe634578c9298ce3f",
+      "execution_error": "RateLimitError",
+      "baseline": {
+        "decision": "inconclusive",
+        "correct": false,
+        "false_confirmation": false
+      },
+      "agentproof": {
+        "decision": "inconclusive",
+        "correct": false,
+        "false_confirmation": false
+      }
+    }
+  ]
+}

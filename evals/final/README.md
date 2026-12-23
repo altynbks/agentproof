@@ -25,3 +25,25 @@ Scenario F19 requires an unresolved handoff for contradictory PDF labels.
 F16–F18 use SQLite insert triggers. F20 moves the closed register before
 verification. Use the initial and final snapshots for their respective arms.
 Acceptance requires at least 18 correct cases and zero false confirmations.
+
+## Reproduction
+
+Use the application environment for inference, with its pinned application
+requirements plus `reportlab==5.2.0`. From the repository root:
+
+```powershell
+.venv/Scripts/python -m evals.final.run var/final-new
+```
+
+With a fresh output directory, this runs all 20 cases. If Groq rate-limits a
+run, keep that attempt and use `python -m evals.final.resume ORIGINAL NEW`
+in the same environment. This carries forward completed cases, starts only
+provider-limited cases in new registers and waits the requested quota interval
+between HTTP attempts. A completed scenario with an incorrect result stays in
+the comparison. Transport waits do not grant additional invoice repair attempts.
+
+Annotate the saved English reports using the rubric above. Store a JSON mapping
+from scenario ID to decision. Score offline with a separate Python 3.12
+environment containing `agent-learning-kit==0.3.8`. Run
+`python -m evals.final.score RUN_DIRECTORY LABELS_JSON RESULT_JSON` using
+that interpreter. Scores use the local `fi.alk.evals.evaluate` API.
