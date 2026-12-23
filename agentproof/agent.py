@@ -179,6 +179,10 @@ def run_agent(connection, batch_id, documents, client, model, tracer, provider, 
 
 def recover(database, connection, batch, directory, client, model, tracer, provider):
     first = verify(database, batch, directory, tracer)
+    if not first.get("error"):
+        with connection:
+            connection.execute("INSERT INTO first_checks VALUES (?,?) ON CONFLICT(batch_id) DO NOTHING",
+                               (batch, json.dumps(first)))
     missing = [r["source_file"] for r in first["documents"] if r["state"] == "missing"]
     for name in missing:
         with connection:
@@ -204,6 +208,28 @@ def recover(database, connection, batch, directory, client, model, tracer, provi
     return first, verify(database, batch, directory, tracer) if missing else first
 
 
+def run_configured(database, directory, settings, tracer, fault):
+    provider = settings.get("LLM_PROVIDER") or "openai"
+    if provider not in ("openai", "groq"):
+        raise ValueError("Set LLM_PROVIDER to openai or groq.")
+    key_name = "GROQ_API_KEY" if provider == "groq" else "OPENAI_API_KEY"
+    if not settings.get(key_name):
+        raise ValueError(f"Set {key_name} in the project .env before running a live batch.")
+    endpoint = "https://api.groq.com/openai/v1" if provider == "groq" else "https://api.openai.com/v1"
+    model = settings.get("LLM_MODEL") or ("openai/gpt-oss-120b" if provider == "groq" else "gpt-6-luna")
+    with tracer.start_as_current_span("agentproof.process_batch") as span:
+        with OpenAI(api_key=settings[key_name], base_url=endpoint, timeout=90) as client:
+            uri = database.resolve().as_uri() + "?mode=rw"
+            with closing(sqlite3.connect(uri, uri=True)) as connection:
+                # Upgrade registers initialized before the first-check snapshot existed.
+                connection.execute("SELECT id FROM batches LIMIT 0")
+                connection.executescript(Path(__file__).with_name("schema.sql").read_text())
+                batch_id, report = process_batch(connection, directory, client, model, tracer, provider, fault)
+                first, final = recover(database, connection, batch_id, directory, client, model, tracer, provider)
+        span.set_attribute("batch.id", batch_id)
+        return batch_id, report, first, final
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--database", type=Path, default=ROOT / "var/register.sqlite")
@@ -212,32 +238,16 @@ def main():
     args = parser.parse_args()
     env_file = ROOT / ".env"
     settings = dotenv_values(env_file)
-    provider = settings.get("LLM_PROVIDER") or "openai"
-    if provider not in ("openai", "groq"):
-        parser.exit(2, "Set LLM_PROVIDER to openai or groq.\n")
-    key_name = "GROQ_API_KEY" if provider == "groq" else "OPENAI_API_KEY"
-    if not settings.get(key_name):
-        parser.exit(2, f"Set {key_name} in the project .env before running a live batch.\n")
-    endpoint = "https://api.groq.com/openai/v1" if provider == "groq" else "https://api.openai.com/v1"
-    model = settings.get("LLM_MODEL") or ("openai/gpt-oss-120b" if provider == "groq" else "gpt-6-luna")
     fault = settings.get("FAULT_DROP_FILE") if args.fault_drop_file is None else args.fault_drop_file
     if fault:
         print(f"Test fault enabled: drop first save for {fault}")
     with start_tracing(env_file, ROOT / "var/agent.jsonl") as tracer:
-        with tracer.start_as_current_span("agentproof.process_batch") as span:
-            with OpenAI(api_key=settings[key_name], base_url=endpoint, timeout=90) as client:
-                uri = args.database.resolve().as_uri() + "?mode=rw"
-                with closing(sqlite3.connect(uri, uri=True)) as connection:
-                    batch_id, report = process_batch(connection, args.invoices, client,
-                                                     model, tracer, provider, fault)
-                    first, final = recover(args.database, connection, batch_id, args.invoices,
-                                           client, model, tracer, provider)
-            span.set_attribute("batch.id", batch_id)
-            print(f"Batch {batch_id}\nAgent report: {report}")
-            print("Initial verification:", json.dumps(first))
-            print("Final verification:", json.dumps(final))
-            if final["status"] != "confirmed":
-                raise SystemExit(1)
+        batch, report, first, final = run_configured(args.database, args.invoices, settings, tracer, fault)
+    print(f"Batch {batch}\nAgent report: {report}")
+    print("Initial verification:", json.dumps(first))
+    print("Final verification:", json.dumps(final))
+    if final["status"] != "confirmed":
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":
@@ -245,3 +255,5 @@ if __name__ == "__main__":
         main()
     except sqlite3.Error as exc:
         raise SystemExit(f"Unconfirmed. Register error: {exc}") from None
+    except ValueError as exc:
+        raise SystemExit(str(exc)) from None

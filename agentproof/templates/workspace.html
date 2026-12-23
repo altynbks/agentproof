@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Invoice batches</h1>
+{% if error %}<p class="alert" role="alert">{{ error }}</p>{% endif %}
+<div class="columns">
+<section class="panel"><div class="panel-head"><h2>Source documents</h2><span>{{ files|length }} PDFs</span></div>
+<ul class="files">{% for file in files %}<li><span class="fileicon">PDF</span>{{ file }}</li>
+{% else %}<li>No PDFs in the configured invoice directory.</li>{% endfor %}</ul></section>
+<section class="panel launch"><h2>Run this batch</h2>
+<p>Process the source invoices and check each draft against its PDF and purchase order.</p>
+<div class="setting"><strong>Test fault</strong><span class="chip {{ 'warn' if fault else '' }}">{{ 'Enabled' if fault else 'Off' }}</span></div>
+{% if fault %}<p>Drop the first save for <code>{{ fault }}</code>.</p>{% endif %}
+<form method="post" action="{{ url_for('launch') }}" onsubmit="this.querySelector('button').disabled=true;this.querySelector('button').textContent='Processing invoices…';">
+<button {% if running or not files %}disabled{% endif %}>{{ 'Processing invoices…' if running else 'Run batch' }}</button>
+</form></section></div>
+<section class="history"><h2>Batch history</h2>
+{% if batches %}<ul class="files">{% for b in batches %}<li><a href="{{ url_for('review',batch=b.id) }}">Batch {{ b.id }}</a><time>{{ b.created_at }} UTC</time></li>{% endfor %}</ul>
+{% else %}<p>No batches to display.</p>{% endif %}</section>
+{% endblock %}

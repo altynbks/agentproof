@@ -58,6 +58,11 @@ CREATE TABLE IF NOT EXISTS verified_sources (
 ) STRICT;
 CREATE INDEX IF NOT EXISTS verified_invoice ON verified_sources(supplier, invoice_number);
 
+CREATE TABLE IF NOT EXISTS first_checks (
+    batch_id INTEGER PRIMARY KEY REFERENCES batches(id),
+    result TEXT NOT NULL
+) STRICT;
+
 CREATE TABLE IF NOT EXISTS review_receipts (
     batch_id INTEGER NOT NULL,
     source_file TEXT NOT NULL,

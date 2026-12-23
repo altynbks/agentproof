@@ -79,3 +79,18 @@ Unreadable source documents or an unavailable register block confirmation.
 Only missing writes with otherwise valid source data qualify for a single retry.
 
 Run the ten development scenarios with `python -m pytest tests/test_development.py -v`.
+
+## Web workspace
+
+After bootstrap, start `python -m agentproof.review` and open
+[Invoice batches](http://127.0.0.1:8000/). The launch page lists the configured
+PDFs, the test fault setting and previous batches. **Run batch** uses the same
+model, tools and recovery flow as the CLI. Keep the page open while it runs.
+
+For a lost-write demo, start with a fresh initialized register and run
+`python -m agentproof.review --database var/demo.sqlite --fault-drop-file cobalt-office.pdf`.
+The batch page shows the stored agent report, the current independent check
+for each PDF, and any first-check discrepancy repaired by retry. Select a
+filename to open its PDF. Open the batch from history to review it again.
+Runs recorded before stage 4 show current checks and any recorded retry
+counts. First-check details are available for new runs.

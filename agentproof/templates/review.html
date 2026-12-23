@@ -1,18 +1,41 @@
-<!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Batch {{ result.batch_id }} review</title>
-<main>
-<h1>Batch {{ result.batch_id }} review</h1>
-<p>Status: <strong>{{ result.status }}</strong></p>
-{% if result.fault_file %}<p>Test fault enabled: drop the first save for {{ result.fault_file }}.</p>{% endif %}
-{% if result.error %}<p role="alert">{{ result.error }}</p>{% endif %}
+{% extends "base.html" %}
+{% block title %}Batch {{ result.batch_id }}{% endblock %}
+{% macro value(issue, val) %}
+{% if val is none %}{{ 'No register entry' if issue.field == 'entry' else 'No value' }}
+{% elif issue.field.endswith('amount_cents') and val is number %}USD {{ '{:,}.{:02}'.format(val // 100, val % 100) }} ({{ val }} cents)
+{% elif val is mapping and issue.field == 'duplicate' %}{{ val.in_batch_pdfs }} matching PDF(s) in this batch{% for id, file in val.other_entries %}; batch {{ id }} / {{ file }}{% endfor %}
+{% else %}{{ val }}{% endif %}
+{% endmacro %}
+{% macro details(issues) %}
+<table><thead><tr><th>Check</th><th>Expected</th><th>Actual</th></tr></thead>
+<tbody>{% for issue in issues %}<tr><td>{{ issue.field|replace('_',' ') }}</td><td>{{ value(issue, issue.expected) }}</td><td>{{ value(issue, issue.actual) }}</td></tr>{% endfor %}</tbody></table>
+{% endmacro %}
+{% block content %}
+<a class="back" href="{{ url_for('home') }}">← Invoice batches</a>
+<div class="heading"><h1>Batch {{ result.batch_id }}</h1>
+<span class="chip {{ 'good' if result.status == 'confirmed' else 'warn' }}">{{ result.status|capitalize }}</span></div>
+{% if result.error %}<p class="alert" role="alert">{{ result.error }}</p>{% endif %}
+<div class="columns summary"><section class="panel"><h2>Agent report</h2>
+<div class="report">{{ report or 'No report recorded.' }}</div></section>
+<section class="panel"><h2>Independent verification</h2>
+{% if result.documents %}<p><strong>{{ result.documents|selectattr('state','equalto','passed')|list|length }} of {{ result.documents|length }}</strong> PDFs passed automatically.</p>
+{% if retries.values()|sum %}<p>{{ retries.values()|sum }} document(s) retried.</p>{% endif %}{% endif %}
+<div class="setting"><strong>Test fault</strong><span class="chip {{ 'warn' if result.fault_file else '' }}">{{ ('Enabled' if result.fault_file else 'Off') if result.documents else 'Unknown' }}</span></div>
+{% if result.fault_file %}<p>Drop first save for <code>{{ result.fault_file }}</code>.</p>{% endif %}</section></div>
+<h2>Document checks</h2>
 {% for case in result.documents %}
-<section><h2>{{ case.source_file }}</h2><p>{{ case.state }}{% if case.reason %} — {{ case.reason }}{% endif %}</p>
-{% if case.issues %}<table><thead><tr><th>Check</th><th>Expected</th><th>Actual</th></tr></thead><tbody>
-{% for issue in case.issues %}<tr><td>{{ issue.field }}</td><td>{{ issue.expected }}</td><td>{{ issue.actual }}</td></tr>{% endfor %}
-</tbody></table>{% endif %}
+<article class="document"><div class="doc-head"><span class="fileicon">PDF</span>
+<h3><a href="{{ url_for('document',batch=result.batch_id,name=case.source_file) }}">{{ case.source_file }}</a></h3>
+<span class="chip {{ 'good' if case.state in ('passed','approved') else 'warn' }}">{{ case.state|capitalize }}</span></div>
+{% set before = initial.get(case.source_file) %}
+{% if before and before.issues and before.issues != case.issues %}
+<div class="issue"><h4>First check · {{ before.state|capitalize }}</h4>{{ details(before.issues) }}</div>{% endif %}
+{% if retries.get(case.source_file) %}<p class="note">Retried once. Current result: {{ case.state }}.</p>{% endif %}
+{% if case.reason %}<p class="note">{{ case.reason }}</p>{% endif %}
+{% if case.issues %}<div class="issue">{{ details(case.issues) }}</div>{% endif %}
 {% if case.state == "review" %}
-{% for action, label in [('approved','Approve'), ('rejected','Reject')] %}
-<form method="post" action="{{ url_for('decide', batch=result.batch_id, name=case.source_file, action=action) }}?evidence={{ case.evidence }}"><button>{{ label }}</button></form>
-{% endfor %}{% endif %}</section>
-{% endfor %}</main></html>
+<div class="actions">{% for action, label in [('approved','Approve'), ('rejected','Reject')] %}
+<form method="post" action="{{ url_for('decide',batch=result.batch_id,name=case.source_file,action=action) }}?evidence={{ case.evidence }}"><button class="{{ 'secondary' if action=='rejected' else '' }}">{{ label }}</button></form>
+{% endfor %}</div>{% endif %}</article>
+{% else %}<p>No document checks available.</p>{% endfor %}
+{% endblock %}
