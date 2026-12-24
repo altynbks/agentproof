@@ -51,6 +51,7 @@ def create_app(database, directory, tracer=None, *, fault_override=None):
         return workspace(request)
 
     demo = Path(__file__).with_name("static") / "demo"
+    demo_fault = "invoice-3.pdf"
 
     def attach_evidence(register, result):
         if not result["documents"]:
@@ -71,8 +72,9 @@ def create_app(database, directory, tracer=None, *, fault_override=None):
     @app.get("/design-preview", response_class=HTMLResponse)
     def design_preview(request: Request):
         invoices = [dict(source=path.name, **pdf_fields(path)) for path in sorted(demo.glob("*.pdf"))]
+        fault_invoice = next((item["invoice_number"] for item in invoices if item["source"] == demo_fault), None)
         return templates.TemplateResponse(request=request, name="design-preview.html",
-                                          context={"invoices": invoices})
+                                          context={"invoices": invoices, "fault_invoice": fault_invoice})
 
     @app.post("/design-preview/run")
     def run_desk(request: Request):
@@ -99,7 +101,7 @@ def create_app(database, directory, tracer=None, *, fault_override=None):
                 token = listener.set(send)
                 try:
                     batch, _, _, result = run_configured(
-                        register, demo, dotenv_values(ROOT / ".env"), tracer, "invoice-3.pdf"
+                        register, demo, dotenv_values(ROOT / ".env"), tracer, demo_fault
                     )
                 finally:
                     listener.reset(token)
