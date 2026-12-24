@@ -61,6 +61,7 @@ Open [Accounting desk](http://127.0.0.1:8000/design-preview) and select
 in `var/desk-runs/` and uses the five demo PDFs with the one-time save fault
 enabled. **Table view** presents the same register in a flat layout. Desktop
 motion follows save, verification and retry events from the server.
+See the [Accounting desk screenshots and site-check report](docs/screenshots/README.md).
 
 For a lost-write demo, initialize a fresh register and start the workspace with
 the fault enabled

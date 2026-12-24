@@ -80,6 +80,39 @@ function tally() {
   count.update(saved.size);
 }
 
+function appendReportText(element, text) {
+  for (const part of text.split(/(\*\*[^*]+\*\*|__[^_]+__)/g)) {
+    if (part.startsWith("**") && part.endsWith("**") || part.startsWith("__") && part.endsWith("__")) {
+      const strong = document.createElement("strong");
+      strong.textContent = part.slice(2, -2);
+      element.append(strong);
+    } else {
+      element.append(document.createTextNode(part));
+    }
+  }
+}
+
+function renderReport(text) {
+  report.replaceChildren();
+  let list;
+  for (const line of text.split(/\r?\n/)) {
+    const content = line.trim();
+    if (!content) { list = null; continue; }
+    const bullet = content.match(/^[-*] (.+)$/);
+    if (bullet) {
+      if (!list) { list = document.createElement("ul"); report.append(list); }
+      const item = document.createElement("li");
+      appendReportText(item, bullet[1]);
+      list.append(item);
+    } else {
+      list = null;
+      const paragraph = document.createElement("p");
+      appendReportText(paragraph, content.replace(/^#{1,6} /, ""));
+      report.append(paragraph);
+    }
+  }
+}
+
 function mark(source, label, className = "") {
   const row = rows.get(source);
   row.classList.toggle("missing", className === "missing");
@@ -130,7 +163,7 @@ function compare(source) {
       }
     });
   }
-  const target = body.querySelector(".absent") ?? (check?.state === "passed" ? body.querySelector("td") : null);
+  const target = body.querySelector(".absent") ?? (check?.state === "passed" ? body.querySelector("td span") : null);
   if (target) {
     const failed = target.classList.contains("absent");
     note = annotate(target, { type: failed ? "circle" : "underline", color: failed ? "#a52d29" : "#246344",
@@ -317,7 +350,7 @@ async function show(event) {
     mark(event.source, "Saved");
     tally();
   } else if (event.kind === "report") {
-    report.textContent = event.text;
+    renderReport(event.text);
     status.textContent = "Checking the register";
   } else if (event.kind === "check") {
     await applyCheck(event.result, true);

@@ -37,7 +37,7 @@
     </div>
     <div class="ledger">
       <div class="section-title"><h2>Invoice register</h2><span><number-flow id="count">0</number-flow> / {{ invoices|length }} drafts</span></div>
-      <div class="agent-note"><span>Agent report</span><p id="report">Waiting to run</p></div>
+      <div class="agent-note"><span>Agent report</span><div id="report">Waiting to run</div></div>
       <p id="first-check" class="first-check" role="status" hidden></p>
       <table class="register"><thead><tr><th>Supplier / Invoice</th><th>Amount · USD</th><th>Status</th></tr></thead>
         <tbody>{% for item in invoices %}

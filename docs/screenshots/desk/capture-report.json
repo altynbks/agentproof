@@ -1,0 +1,12 @@
+{
+  "screenshots": [
+    "ready-1920x1080.png",
+    "ready-1366x768.png",
+    "missing-1920x1080.png",
+    "missing-1366x768.png",
+    "after-run-1920x1080.png",
+    "after-run-1366x768.png"
+  ],
+  "console_and_request_errors": [],
+  "run_status": "Verified"
+}
