@@ -47,6 +47,10 @@ def create_app(database, directory, tracer=None, *, fault_override=None):
     def home(request: Request):
         return workspace(request)
 
+    @app.get("/design-preview", response_class=HTMLResponse)
+    def design_preview(request: Request):
+        return templates.TemplateResponse(request=request, name="design-preview.html")
+
     def check_origin(request):
         if request.headers.get("origin") not in (None, str(request.base_url).rstrip("/")):
             raise HTTPException(403, "Cross-origin submission")

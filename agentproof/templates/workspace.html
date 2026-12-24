@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block content %}
 <h1>Invoice batches</h1>
+<p><a href="{{ url_for('design_preview') }}">Accounting desk design preview</a></p>
 {% if error %}<p class="alert" role="alert">{{ error }}</p>{% endif %}
 <div class="columns">
 <section class="panel"><div class="panel-head"><h2>Source documents</h2><span>{{ files|length }} PDFs</span></div>
