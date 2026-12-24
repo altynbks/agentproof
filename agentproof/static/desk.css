@@ -55,3 +55,29 @@ td{font-family:Plex Mono,monospace;font-size:14px}
 .footnote{margin:12px 0 0}
 @media(max-width:800px){.desk{grid-template-columns:1fr}.paper-stack{max-width:280px;width:75%;align-self:center}.title-row{align-items:flex-start;flex-direction:column}.nav-label{display:none}.comparison{overflow:auto}.slot{font-size:15px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+.desk-actions{display:flex;gap:8px;flex-wrap:wrap}
+button,select{font:inherit;color:inherit}
+button.view-button,.inspect{cursor:pointer}
+button:disabled{cursor:wait;opacity:.65}
+button.primary{background:#202e38;color:#fffdf7}
+.fault-note,.run-status{color:var(--muted);font-size:14px;margin:12px 0}
+.run-status{padding:8px 20px}
+.run-status.verified,.checked .state{color:#246344;font-weight:600}
+.agent-note strong{white-space:pre-wrap;overflow-wrap:anywhere;max-height:8em;overflow:auto}
+.register td{font-family:inherit}
+.register .money{font-family:Plex Mono,monospace}
+.inspect{border:0;background:none;padding:0;text-align:left;font-weight:600}
+.inspect:hover{text-decoration:underline}
+.inspect small{display:block;font:13px Plex Mono,monospace;color:var(--muted);margin-top:4px}
+.missing .state{color:var(--red)}
+.table-mode .desk{grid-template-columns:1fr}
+.table-mode .source{display:none}
+.evidence{display:grid;grid-template-columns:minmax(100px, 210px) 1fr;align-items:start;overflow:auto}
+.evidence canvas{width:100%;height:auto}
+.evidence a{padding:12px}
+.evidence td,.evidence th{padding:9px 12px}
+.paper-front{max-height:340px;aspect-ratio:612 / 792}
+.flight-overlay{position:fixed;inset:0;pointer-events:none;z-index:30}
+.flight-card{width:130px;background:white;border:1px solid var(--line);box-shadow:3px 7px 14px #202e3830}
+.review-row{padding:12px 20px;display:flex;gap:10px;align-items:center}
+@media(max-width:700px){.evidence{grid-template-columns:1fr}.evidence a{max-width:190px}.register th,.register td{padding:8px}}

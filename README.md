@@ -56,6 +56,12 @@ The result page shows the agent report, each PDF's verification status and
 expected and actual values for discrepancies. Select a filename to open the PDF.
 Use Approve or Reject for pending reviews.
 
+Open [Accounting desk](http://127.0.0.1:8000/design-preview) and select
+**Run demo batch** to see the animated demo. Each run creates a fresh register
+in `var/desk-runs/` and uses the five demo PDFs with the one-time save fault
+enabled. **Table view** presents the same register in a flat layout. Desktop
+motion follows save, verification and retry events from the server.
+
 For a lost-write demo, initialize a fresh register and start the workspace with
 the fault enabled
 

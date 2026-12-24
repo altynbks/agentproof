@@ -4,50 +4,52 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Accounting desk · AgentProof</title>
+  <link rel="icon" href="{{ url_for('static', path='vendor/file-text.svg') }}">
   <link rel="stylesheet" href="{{ url_for('static', path='desk.css') }}">
+  <script type="importmap">{"imports":{"three":"{{ url_for('static', path='vendor/three.core.js') }}","esm-env":"{{ url_for('static', path='vendor/browser-env.mjs') }}"}}</script>
+  <script defer src="{{ url_for('static', path='vendor/gsap.min.js') }}"></script>
+  <script defer src="{{ url_for('static', path='vendor/Flip.min.js') }}"></script>
 </head>
 <body>
-<header class="topbar">
-  <a class="brand" href="{{ url_for('home') }}"><span class="mark">AP</span>AgentProof</a>
-  <span class="nav-label">Accounts payable</span>
-  <span class="preview-label">Design preview</span>
-</header>
+<header class="topbar"><a class="brand" href="{{ url_for('home') }}"><span class="mark">AP</span>AgentProof</a>
+  <span class="nav-label">Accounts payable</span><span class="preview-label">Demo batch</span></header>
 <main>
-  <div class="title-row">
-    <div><p class="eyebrow">Invoice workspace / Demo batch</p><h1>Accounting desk</h1></div>
-    <a class="view-button" href="#comparison"><img src="{{ url_for('static', path='vendor/table-2.svg') }}" alt="">Field comparison</a>
-  </div>
+  <div class="title-row"><h1>Accounting desk</h1><div class="desk-actions">
+    <button id="table-toggle" class="view-button" type="button" aria-pressed="false"><img src="{{ url_for('static', path='vendor/table-2.svg') }}" alt="">Table view</button>
+    <button id="run" class="view-button primary" type="button">Run demo batch</button>
+  </div></div>
+  <p class="fault-note">Test fault enabled · First save for CP-1076 will be dropped.</p>
   <section class="desk" aria-label="Invoice and register comparison">
     <div class="source">
-      <div class="section-title"><h2>Source invoices</h2><span>5 PDFs</span></div>
+      <div class="section-title"><h2>Source invoices</h2><span>{{ invoices|length }} PDFs</span></div>
       <div class="paper-stack">
         <div class="paper-back back-two"></div><div class="paper-back back-one"></div>
-        <a class="paper-front" href="{{ url_for('static', path='demo/invoice-3.pdf') }}" target="_blank">
-          <canvas id="pdf-page" aria-label="Preview of Cedar Print Works invoice"></canvas>
-        </a>
+        <a class="paper-front" id="pdf-link" target="_blank" rel="noopener"><canvas id="pdf-page" aria-label="Source invoice preview"></canvas></a>
       </div>
-      <div class="paper-caption"><img src="{{ url_for('static', path='vendor/file-text.svg') }}" alt=""><span>Cedar Print Works</span><a href="{{ url_for('static', path='demo/invoice-3.pdf') }}" target="_blank">Open PDF</a></div>
+      <div class="paper-caption"><img src="{{ url_for('static', path='vendor/file-text.svg') }}" alt=""><label for="source-select">Invoice</label>
+        <select id="source-select">{% for item in invoices %}<option value="{{ item.source }}">{{ item.supplier }}</option>{% endfor %}</select>
+      </div>
     </div>
     <div class="ledger">
-      <div class="section-title"><h2>Invoice register</h2><span>4 / 5 entries</span></div>
-      <div class="agent-note"><span>Agent report</span><strong>5 of 5 saved</strong></div>
-      <div class="ledger-head"><span>Supplier / Invoice</span><span>Amount · USD</span><span>Status</span></div>
-      <a class="slot" href="#comparison"><span>Northline Paper Co.<small>NP-2401</small></span><span class="money">1,248.50</span><span class="state">Checked</span></a>
-      <a class="slot" href="#comparison"><span>Harbor Office Supply<small>HO-3918</small></span><span class="money">876.20</span><span class="state">Checked</span></a>
-      <a class="slot missing" href="#comparison"><span>Cedar Print Works<small>CP-1076</small></span><span class="money">—</span><span class="state">Missing</span></a>
-      <a class="slot" href="#comparison"><span>Atlas Stationery<small>AS-5520</small></span><span class="money">431.75</span><span class="state">Checked</span></a>
-      <a class="slot" href="#comparison"><span>Meridian Packaging<small>MP-9082</small></span><span class="money">2,099.00</span><span class="state">Checked</span></a>
+      <div class="section-title"><h2>Invoice register</h2><span><number-flow id="count">0</number-flow> / {{ invoices|length }} drafts</span></div>
+      <div class="agent-note"><span>Agent report</span><strong id="report">Waiting to run</strong></div>
+      <table class="register"><thead><tr><th>Supplier / Invoice</th><th>Amount · USD</th><th>Status</th></tr></thead>
+        <tbody>{% for item in invoices %}
+          <tr data-source="{{ item.source }}"><td><button class="inspect" type="button" data-inspect="{{ item.source }}">{{ item.supplier }}<small>{{ item.invoice_number }}</small></button></td>
+          <td class="money">—</td><td class="state">Waiting</td></tr>
+        {% endfor %}</tbody></table>
+      <p id="run-status" class="run-status" role="status">Ready to run.</p>
+      <p id="first-check" class="run-status" hidden></p>
     </div>
   </section>
-  <section id="comparison" class="comparison">
-    <div class="section-title"><h2>Missing entry</h2><span>CP-1076 · PO-8203</span></div>
-    <table>
-      <thead><tr><th>Field</th><th>Source PDF</th><th>Register</th><th>Purchase order</th></tr></thead>
-      <tbody><tr><th>Amount</th><td>USD 1,564.00</td><td class="absent">No register entry</td><td>USD 1,564.00</td></tr></tbody>
-    </table>
+  <section id="review-tray" class="comparison" hidden><div class="section-title"><h2>Needs review</h2></div><div id="review-items"></div></section>
+  <section id="comparison" class="comparison" hidden>
+    <div class="section-title"><h2>Invoice evidence</h2><span id="invoice-id"></span></div>
+    <div class="evidence"><a id="detail-link" target="_blank" rel="noopener"><canvas id="detail-page" aria-label="Invoice evidence PDF"></canvas></a>
+    <table><thead><tr><th>Field</th><th>Source PDF</th><th>Register</th><th>Purchase order</th></tr></thead><tbody id="fields"></tbody></table></div>
   </section>
-  <p class="footnote">Static design snapshot · First verification before retry</p>
 </main>
+<script id="desk-invoices" type="application/json">{{ invoices|tojson }}</script>
 <script type="module" src="{{ url_for('static', path='desk-preview.mjs') }}"></script>
 </body>
 </html>

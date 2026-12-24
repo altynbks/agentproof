@@ -5,20 +5,23 @@ import json
 import sqlite3
 from contextlib import closing
 from pathlib import Path
-from threading import Lock
+from queue import Empty, Queue
+from tempfile import mkdtemp
+from threading import Lock, Thread
 from typing import Literal
 
 import uvicorn
 from dotenv import dotenv_values
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
+from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from opentelemetry import trace
 
-from .bootstrap import ROOT
+from .bootstrap import ROOT, initialize
 from .agent import run_configured
-from .verification import connect, verify
+from .desk_events import listener
+from .verification import connect, pdf_fields, verify
 
 
 def create_app(database, directory, tracer=None, *, fault_override=None):
@@ -47,9 +50,92 @@ def create_app(database, directory, tracer=None, *, fault_override=None):
     def home(request: Request):
         return workspace(request)
 
+    demo = Path(__file__).with_name("static") / "demo"
+
+    def attach_evidence(register, result):
+        if not result["documents"]:
+            return
+        with closing(connect(register)) as db:
+            for item in result["documents"]:
+                name = item["source_file"]
+                source = pdf_fields(demo / name)
+                row = db.execute(
+                    """SELECT invoice_number, supplier, amount_cents, po_number FROM register_entries
+                    WHERE batch_id=? AND source_file=?""", (result["batch_id"], name)
+                ).fetchone()
+                order = db.execute("SELECT * FROM purchase_orders WHERE po_number=?",
+                                   (source["po_number"],)).fetchone()
+                item["register"] = dict(row) if row is not None else {}
+                item["order"] = dict(order) if order is not None else {}
+
     @app.get("/design-preview", response_class=HTMLResponse)
     def design_preview(request: Request):
-        return templates.TemplateResponse(request=request, name="design-preview.html")
+        invoices = [dict(source=path.name, **pdf_fields(path)) for path in sorted(demo.glob("*.pdf"))]
+        return templates.TemplateResponse(request=request, name="design-preview.html",
+                                          context={"invoices": invoices})
+
+    @app.post("/design-preview/run")
+    def run_desk(request: Request):
+        check_origin(request)
+        if not running.acquire(blocking=False):
+            raise HTTPException(409, "A batch is already running")
+        events = Queue()
+
+        def work():
+            try:
+                folder = ROOT / "var" / "desk-runs"
+                folder.mkdir(parents=True, exist_ok=True)
+                register = Path(mkdtemp(dir=folder)) / "register.sqlite"
+                initialize(register, demo, tracer)
+
+                def send(kind, payload):
+                    if kind == "check":
+                        try:
+                            attach_evidence(register, payload["result"])
+                        except (sqlite3.Error, OSError, ValueError):
+                            pass
+                    events.put({"kind": kind, **payload})
+
+                token = listener.set(send)
+                try:
+                    batch, _, _, result = run_configured(
+                        register, demo, dotenv_values(ROOT / ".env"), tracer, "invoice-3.pdf"
+                    )
+                finally:
+                    listener.reset(token)
+                send("done", {"status": result["status"], "run": register.parent.name, "batch": batch})
+            except Exception as exc:
+                events.put({"kind": "error", "text": f"Unconfirmed. Batch interrupted ({type(exc).__name__})."})
+            finally:
+                running.release()
+                events.put(None)
+
+        Thread(target=work, daemon=True).start()
+
+        def stream():
+            while True:
+                try:
+                    event = events.get(timeout=10)
+                except Empty:
+                    yield ": keep-alive\n\n"
+                    continue
+                if event is None:
+                    break
+                yield f"data: {json.dumps(event)}\n\n"
+
+        return StreamingResponse(stream(), media_type="text/event-stream",
+                                 headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+
+    @app.post("/design-preview/{run}/{batch}/{name}/{action}")
+    def decide_desk(request: Request, run: str, batch: int, name: str,
+                    action: Literal["approved", "rejected"], evidence: str):
+        check_origin(request)
+        if not run.isascii() or not run.replace("_", "").isalnum():
+            raise HTTPException(404, "Unknown demo run")
+        register = ROOT / "var" / "desk-runs" / run / "register.sqlite"
+        result = verify(register, batch, demo, tracer, decision=(name, action, evidence))
+        attach_evidence(register, result)
+        return result
 
     def check_origin(request):
         if request.headers.get("origin") not in (None, str(request.base_url).rstrip("/")):

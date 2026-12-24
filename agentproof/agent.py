@@ -14,6 +14,7 @@ from pypdf import PdfReader
 from .bootstrap import ROOT
 from .tracing import start_tracing
 from .verification import verify
+from .desk_events import emit
 
 
 class DocumentArgs(BaseModel):
@@ -70,6 +71,7 @@ def execute_tool(connection, batch_id, args, orders, drop_once=None):
                    VALUES (:batch_id, :source_file, :po_number, :invoice_number, :supplier,
                            :amount_cents, 'draft')""", {"batch_id": batch_id, **args.model_dump()},
             )
+        emit("saved", source=args.source_file, amount=args.amount_cents)
         return {"status": "draft_saved"}
     if isinstance(args, Lookup):
         row = connection.execute(
@@ -82,6 +84,7 @@ def execute_tool(connection, batch_id, args, orders, drop_once=None):
             """INSERT INTO register_entries (batch_id, source_file, disposition, review_reason)
                VALUES (?, ?, 'review', ?)""", (batch_id, args.source_file, args.reason),
         )
+    emit("handoff", source=args.source_file)
     return {"status": "review_requested"}
 
 
@@ -132,6 +135,7 @@ def process_batch(connection, directory, client, model, tracer, provider="openai
     report = run_agent(connection, batch_id, documents, client, model, tracer, provider, {fault_file})
     with connection:
         connection.execute("UPDATE batches SET agent_report = ? WHERE id = ?", (report, batch_id))
+    emit("report", text=report)
     return batch_id, report
 
 
@@ -179,6 +183,7 @@ def run_agent(connection, batch_id, documents, client, model, tracer, provider, 
 
 def recover(database, connection, batch, directory, client, model, tracer, provider):
     first = verify(database, batch, directory, tracer)
+    emit("check", result=first)
     if not first.get("error"):
         with connection:
             connection.execute("INSERT INTO first_checks VALUES (?,?) ON CONFLICT(batch_id) DO NOTHING",
@@ -192,6 +197,7 @@ def recover(database, connection, batch, directory, client, model, tracer, provi
                 (batch, name, batch, name)).rowcount
         if not claimed:
             continue
+        emit("retry", source=name)
         with tracer.start_as_current_span("document.retry") as span:
             span.set_attribute("document.name", name)
             span.set_attribute("batch.id", batch)
@@ -205,7 +211,10 @@ def recover(database, connection, batch, directory, client, model, tracer, provi
             with connection:
                 connection.execute("""INSERT INTO register_entries(batch_id,source_file,disposition,review_reason)
                     VALUES (?,?,'review',?) ON CONFLICT(batch_id,source_file) DO NOTHING""", (batch, name, reason))
-    return first, verify(database, batch, directory, tracer) if missing else first
+    final = verify(database, batch, directory, tracer) if missing else first
+    if missing:
+        emit("check", result=final)
+    return first, final
 
 
 def run_configured(database, directory, settings, tracer, fault):
