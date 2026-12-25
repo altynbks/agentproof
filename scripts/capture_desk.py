@@ -7,8 +7,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 SIZES = ((1920, 1080), (1366, 768))
-READY = """document.querySelector('#pdf-page')?.width === 612 &&
-           !document.querySelector('#pdf-page').classList.contains('preview-loading')"""
+READY = "document.querySelector('#pdf-page')?.dataset.ready === 'true'"
 
 
 def main():
@@ -55,6 +54,7 @@ def main():
                 timeout=300000,
             )
             if page.locator(".missing").count():
+                page.wait_for_function(f"({READY}) || !document.querySelector('.missing')")
                 # Capture the visible discrepancy while the real event is paused.
                 for size in SIZES:
                     if not page.locator(".missing").count():

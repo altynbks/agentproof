@@ -1,157 +1,99 @@
 import * as THREE from "./vendor/three.module.js";
 
-function roundedRect(width, height, radius) {
-  const x = width / 2;
-  const y = height / 2;
-  const shape = new THREE.Shape();
-  shape.moveTo(-x + radius, -y);
-  shape.lineTo(x - radius, -y);
-  shape.quadraticCurveTo(x, -y, x, -y + radius);
-  shape.lineTo(x, y - radius);
-  shape.quadraticCurveTo(x, y, x - radius, y);
-  shape.lineTo(-x + radius, y);
-  shape.quadraticCurveTo(-x, y, -x, y - radius);
-  shape.lineTo(-x, -y + radius);
-  shape.quadraticCurveTo(-x, -y, -x + radius, -y);
-  return shape;
-}
+// US Letter in millimetres. The backing is a sheet of fiberboard.
+const PAPER = { width: 215.9, length: 279.4, thickness: 0.18 };
+const BACKING = { width: 227, length: 289, thickness: 1.2 };
 
-function extrusion(shape, depth, bevel, material, parent) {
-  const mesh = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, {
-    depth, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 3,
-    curveSegments: 10, steps: 1,
-  }), material);
-  mesh.castShadow = true;
-  mesh.receiveShadow = true;
+function sheet(parent, { width, length, thickness }, material) {
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(width, thickness, length), material);
   parent.add(mesh);
   return mesh;
 }
 
-function plate(parent, width, depth, height, radius, bevel, material, y) {
-  const mesh = extrusion(roundedRect(width, depth, radius), height, bevel, material, parent);
-  mesh.rotation.x = -Math.PI / 2;
-  mesh.position.y = y;
-  return mesh;
-}
-
-function contactShadow(scene) {
+function addContactShadow(scene) {
+  const size = 128;
   const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = 128;
-  const ctx = canvas.getContext("2d");
-  ctx.filter = "blur(9px)";
-  ctx.fillStyle = "#070f18bb";
-  ctx.beginPath();
-  ctx.roundRect(20, 17, 88, 94, 12);
-  ctx.fill();
+  canvas.width = canvas.height = size;
+  const context = canvas.getContext("2d");
+  const pixels = context.createImageData(size, size);
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const dx = Math.max(16 - x, x - 111, 0);
+      const dy = Math.max(16 - y, y - 111, 0);
+      const offset = (y * size + x) * 4;
+      pixels.data.set([13, 20, 30, 135 * Math.exp(-(dx * dx + dy * dy) / 29)], offset);
+    }
+  }
+  context.putImageData(pixels, 0, 0);
   const map = new THREE.CanvasTexture(canvas);
   map.colorSpace = THREE.SRGBColorSpace;
-  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(309, 405), new THREE.MeshBasicMaterial({
+  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(306, 386), new THREE.MeshBasicMaterial({
     map, transparent: true, depthWrite: false,
   }));
   shadow.rotation.x = -Math.PI / 2;
-  shadow.position.set(2, 0.2, 7);
+  shadow.position.set(3, 0, 5);
   scene.add(shadow);
 }
 
-function lightStudio(scene) {
-  const key = new THREE.DirectionalLight("#fff7ef", 2.35);
-  key.position.set(-285, 560, -195);
-  key.castShadow = true;
-  key.shadow.mapSize.set(1024, 1024);
-  Object.assign(key.shadow.camera, {
-    left: -230, right: 230, top: 240, bottom: -240, near: 100, far: 950,
-  });
-  key.shadow.normalBias = 0.5;
-  key.shadow.radius = 7;
-  key.shadow.blurSamples = 12;
-  const rim = new THREE.DirectionalLight("#dbe7f4", 0.82);
-  rim.position.set(270, 190, 220);
-  scene.add(key, rim, new THREE.HemisphereLight("#f4f7fb", "#8091a1", 1.5));
+function buildStack(scene, count) {
+  const stack = new THREE.Group();
+  stack.rotation.y = -0.028;
+  scene.add(stack);
 
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(1300, 1300), new THREE.ShadowMaterial({ opacity: 0.32 }));
-  floor.rotation.x = -Math.PI / 2;
-  floor.receiveShadow = true;
-  scene.add(floor);
-  contactShadow(scene);
-}
+  const fiberboard = new THREE.MeshStandardMaterial({ color: "#414448", roughness: 0.97 });
+  const mattePaper = ["#e2dfd8", "#f1eee7"].map((color) =>
+    new THREE.MeshStandardMaterial({ color, roughness: 1 }));
+  const backing = sheet(stack, BACKING, fiberboard);
+  backing.position.set(-3, BACKING.thickness / 2 + 0.03, -3);
 
-function buildHolder(scene, sheetCount) {
-  const graphite = new THREE.MeshStandardMaterial({ color: "#454d56", metalness: 0.26, roughness: 0.74 });
-  const bevel = new THREE.MeshStandardMaterial({ color: "#717a84", metalness: 0.48, roughness: 0.52 });
-  const aluminum = new THREE.MeshStandardMaterial({ color: "#b4bdc5", metalness: 0.44, roughness: 0.52 });
-  const foot = new THREE.MeshStandardMaterial({ color: "#222932", roughness: 0.96 });
-  const paper = ["#f3efe7", "#ede8dd"].map((color) => new THREE.MeshStandardMaterial({ color, roughness: 0.98 }));
-  const paperEdge = new THREE.MeshStandardMaterial({ color: "#ddd7cb", roughness: 1 });
-  plate(scene, 215, 306, 0.75, 7, 0.24, foot, 0.35);
-  plate(scene, 229, 323, 2.85, 6, 0.58, [graphite, bevel], 1.3);
-
-  let sheet;
-  for (let i = 0; i < sheetCount; i++) {
-    const offset = sheetCount - i - 1;
-    const pivot = new THREE.Group();
-    pivot.position.set(-5 - offset * 0.4, 4.76 + i * 0.21, -132 + offset * 1.55);
-    pivot.rotation.y = offset * 0.019 - 0.025;
-    scene.add(pivot);
-    sheet = new THREE.Group();
-    sheet.position.z = 139.5;
-    pivot.add(sheet);
-    // The free edges fan out from the spring while the sheet thickness stays constant.
-    const leaf = plate(sheet, 216, 279, 0.16, 0.28, 0.023, [paper[i % paper.length], paperEdge], 0);
-    leaf.receiveShadow = false;
+  for (let i = 0; i < count; i++) {
+    const distance = count - 1 - i;
+    const leaf = sheet(stack, PAPER, mattePaper[i % mattePaper.length]);
+    leaf.position.set(-1.7 * distance, BACKING.thickness + PAPER.thickness * (i + 0.5), -1.35 * distance);
+    leaf.rotation.y = distance * 0.007;
   }
+
   const pageMaterial = new THREE.MeshBasicMaterial({
     color: "#fffefa", toneMapped: false, polygonOffset: true,
     polygonOffsetFactor: -1, polygonOffsetUnits: -2,
   });
-  const page = new THREE.Mesh(new THREE.PlaneGeometry(215.9, 278.9), pageMaterial);
+  const page = new THREE.Mesh(new THREE.PlaneGeometry(PAPER.width, PAPER.length), pageMaterial);
   page.rotation.x = -Math.PI / 2;
-  page.position.y = 0.2;
-  sheet.add(page);
-
-  const mount = plate(scene, 93, 10, 2, 2, 0.38, aluminum, 4.5);
-  mount.position.set(-5, 4.5, -147);
-  // The folded spring is anchored at the head and presses on the paper margin.
-  const spring = new THREE.Shape();
-  spring.moveTo(-152, 6.8);
-  spring.lineTo(-149, 12.1);
-  spring.quadraticCurveTo(-148, 13.4, -145, 13.4);
-  spring.lineTo(-133, 12.2);
-  spring.quadraticCurveTo(-129, 11.7, -127, 9.6);
-  spring.lineTo(-123, 6.6);
-  spring.quadraticCurveTo(-124, 5.8, -125, 6.1);
-  spring.lineTo(-131, 9.8);
-  spring.lineTo(-147, 11.5);
-  spring.lineTo(-150, 6.8);
-  spring.closePath();
-  const clip = extrusion(spring, 86, 0.4, aluminum, scene);
-  clip.rotation.y = -Math.PI / 2;
-  clip.position.x = 38;
+  page.position.y = BACKING.thickness + PAPER.thickness * count + 0.06;
+  stack.add(page);
   return pageMaterial;
 }
 
 export function mountDesk(stage, pdf) {
   const surface = document.createElement("canvas");
   surface.className = "holder-render";
-  const context = surface.getContext("webgl2", { alpha: true, antialias: true });
-  const sheetCount = Number(stage.dataset.sheetCount);
-  if (!context || !sheetCount) return () => {};
+  const count = Number(stage.dataset.sheetCount);
+  const context = count && surface.getContext("webgl2", { alpha: true, antialias: true });
+  if (!context) return () => {};
 
-  const renderer = new THREE.WebGLRenderer({ canvas: surface, context, alpha: true, antialias: true });
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas: surface, context, alpha: true, antialias: true });
+  } catch {
+    return () => {};
+  }
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.VSMShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.1;
-
   const scene = new THREE.Scene();
-  const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 420, 1160);
-  camera.position.set(203, 644, 476);
-  camera.lookAt(5, 8, 1);
-  lightStudio(scene);
-  const page = buildHolder(scene, sheetCount);
+  const key = new THREE.DirectionalLight("#fff8ed", 2.4);
+  key.position.set(-270, 480, -180);
+  scene.add(key, new THREE.HemisphereLight("#eef4ff", "#8994a2", 1.45));
+  addContactShadow(scene);
+  const page = buildStack(scene, Math.min(5, count));
   const texture = new THREE.CanvasTexture(pdf);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 8);
+
+  const camera = new THREE.PerspectiveCamera(24, 1, 440, 1120);
+  camera.position.set(14, 760, 165);
+  const target = new THREE.Vector3(-2, 0, 3);
+  camera.lookAt(target);
+  const distance = camera.position.distanceTo(target);
   stage.append(surface);
 
   let contextLost = false;
@@ -159,11 +101,9 @@ export function mountDesk(stage, pdf) {
     const { clientWidth: width, clientHeight: height } = stage;
     if (contextLost || !width || !height) return;
     const aspect = width / height;
-    const halfHeight = Math.max(166, 191 / aspect);
-    camera.top = halfHeight;
-    camera.bottom = -halfHeight;
-    camera.right = halfHeight * aspect;
-    camera.left = -camera.right;
+    const visibleHeight = Math.max(332, 266 / aspect);
+    camera.aspect = aspect;
+    camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(visibleHeight / (2 * distance)));
     camera.updateProjectionMatrix();
     renderer.setSize(width, height, false);
     renderer.render(scene, camera);
@@ -180,9 +120,8 @@ export function mountDesk(stage, pdf) {
     render();
   });
   stage.classList.add("has-webgl");
+  window.__app = { renderer };
   new ResizeObserver(render).observe(stage);
-  render();
-
   return (available) => {
     page.map = available ? texture : null;
     page.needsUpdate = true;

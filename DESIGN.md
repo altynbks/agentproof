@@ -2,20 +2,26 @@
 
 ## Art direction
 
-A financial control workspace on warm gray (`#F2F1ED`) with blue-black type (`#182B38`) and fine rules. The application bar carries the product name and the two main actions, with blue (`#2459D3`) for the primary action. The source documents sit against a navy stage (`#172C3D`) in the left third, alongside a light invoice register in the right two thirds.
+- **Product.** An accountant reconciles supplier invoices against drafts and purchase orders, then resolves exceptions with the source at hand.
+- **Character.** Precise, quiet, and accountable.
+- **World.** A white register on a cool gray work surface, with a slate document well on the right.
+- **Focus.** Give the register the larger share of the layout. The PDF is the one material detail, a stack of real invoice pages on a thin matte backing.
+- **Signature.** The selected invoice number links the register, the source preview and the evidence from the independent check.
 
-Take the close tolerances, matte finishes, discernible bevels and directional product lighting from [teenage engineering TX-6](https://teenage.engineering/products/tx-6). Design the holder around the thickness and dimensions of a sheet of paper. Use the dark studio surface to bring out the white paper and pick up the thin dark contact shadow under the holder.
+Use a queue beside its source and actions, as in [Ramp accounts payable](https://ramp.com/accounts-payable). Use stable columns and aligned amounts, as in [Mercury Transactions](https://mercury.com/blog/updated-transactions-page). Keep navigation shallow and aligned, drawing on [Linear](https://linear.app/now/how-we-redesigned-the-linear-ui). Use the [Geist type system](https://vercel.com/geist/typography) for explicit roles and consistent metrics.
 
-Take the consistent alignment, restrained application chrome and clear content hierarchy from [Linear's UI redesign](https://linear.app/now/how-we-redesigned-the-linear-ui). Keep the register, document selector, reports and review controls in the plane of the screen. Align currency figures on the right and use the same inset and baseline rhythm across rows, headings and summary.
+## Visual system
 
-## Materials and typography
+Use Geist Sans at 32px/550 for the page, 20px/600 for sections, 15px for body and invoice amounts, and 13px for secondary labels. Supplier names use 500. Use Geist Mono for invoice and PO identifiers and tabular Geist Sans for money. Both typefaces are served locally.
 
-The document holder is a narrow matte graphite plate with an exposed bevel and a folded aluminum spring clip. Five light paper leaves fan out from the clip so their individual cut edges are visible. PDF.js renders the selected invoice page onto the top sheet. A fixed orthographic camera and soft contact shadows show the thickness of the metal and paper. The workspace uses local IBM Plex Sans for interface text and IBM Plex Mono for identifiers and currency.
+Cool gray `#F2F3F5` frames white `#FFFFFF` surfaces with text `#17212B`, secondary text `#526170` and rules `#DCE1E6`. Use blue `#2459D3` for the primary action and focus, green `#246344` for verification and red `#A52D29` for discrepancies. Selection uses a pale blue row with a leading rule. Use simple text states and reserve dividers for data and changes of context.
 
-Green (`#246344`) marks verified outcomes. Red (`#A52D29`) flags mismatched evidence and missing register entries. Pending, reported and review states carry explicit text on neutral surfaces.
+## Register and evidence
 
-## Behavior
+The register comes first. Selecting an invoice by mouse or keyboard updates the adjacent PDF and identifies the selected row. Arrow keys move between invoices. Table view gives the register the full width and keeps the flat PDF available when comparing fields. On narrow screens the register, source preview and check stack in reading order.
 
-The Three.js scene renders on mount, resize and PDF selection. The underlying HTML canvas is the PDF preview when WebGL is unavailable. Table view gives the full work area to the flat register and keeps row-level evidence available. On narrow screens the register and source controls stack with no horizontal document overflow.
+Independent check follows the register and shows the actual verification state. A discrepancy names the invoice and presents expected and actual values. The document and comparisons are available in the same workspace, with Approve and Reject after the evidence. A recovered write leaves the first finding visible. The agent's report is available in a disclosure below the independent check.
 
-SSE updates register data and statuses as events arrive. Save acknowledgments describe what the agent reported, and an independent register read supplies the verification state. The independent check shows the invoice ID, supplier and expected and actual values for unresolved discrepancies. The initial missing write remains visible after a retry. Source PDF, register and purchase-order values can be compared in the evidence panel.
+## Source PDF
+
+PDF.js draws the selected page onto the upper sheet. A fixed, long-lens perspective keeps the page nearly face-on and exposes offset paper edges and a thin graphite backing. Soft contact shadows anchor the stack to the slate well. The scene renders on mount, resize and document changes. The flat PDF is available through an adjacent link and is used as the embedded preview when WebGL is unavailable.

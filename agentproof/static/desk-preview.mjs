@@ -1,21 +1,30 @@
 import { getDocument, GlobalWorkerOptions } from "./vendor/pdf.mjs";
 import { mountDesk } from "./desk-scene.mjs";
+
 const invoices = new Map(JSON.parse(document.querySelector("#desk-invoices").textContent)
   .map((invoice) => [invoice.source, invoice]));
 const rows = new Map([...document.querySelectorAll("[data-source]")].map((row) => [row.dataset.source, row]));
+const selects = [...document.querySelectorAll("[data-inspect]")];
 const select = document.querySelector("#source-select");
 const run = document.querySelector("#run");
 const status = document.querySelector("#run-status");
 const firstCheck = document.querySelector("#first-check");
 const findings = document.querySelector("#check-findings");
 const report = document.querySelector("#report");
+const reportAvailability = document.querySelector("#report-availability");
 const comparison = document.querySelector("#comparison");
-const tray = document.querySelector("#review-tray");
+const compareButton = document.querySelector("#source-evidence");
 const reviewActions = document.querySelector("#review-actions");
 const decisionStatus = document.querySelector("#decision-status");
 const evidenceTitle = document.querySelector("#evidence-title");
-const issueList = document.querySelector("#evidence-issues");
+const sourceCanvas = document.querySelector("#pdf-page");
+const pdfLink = document.querySelector("#pdf-link");
+const previewError = document.querySelector("#source-preview-error");
 const money = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const labels = {
+  passed: "Verified", missing: "Missing draft", review: "Needs review",
+  blocked: "Blocked", approved: "Approved", rejected: "Rejected",
+};
 const issueLabels = {
   entry: "Register entry", "entry count": "Register entry count", order: "Purchase order",
   duplicate: "Duplicate invoice", PDF: "Source PDF", supplier: "Supplier",
@@ -23,54 +32,76 @@ const issueLabels = {
   "order.supplier": "Order supplier", "order.amount_cents": "Order amount",
 };
 const checks = new Map();
-let selectedEvidence;
+let selected = select.value;
+let initialMissing;
 let completed;
 let evidenceTrigger;
 let deciding = false;
 
 GlobalWorkerOptions.workerSrc = new URL("./vendor/pdf.worker.mjs", import.meta.url).href;
 const pdfs = new Map();
+const updatePage = mountDesk(document.querySelector(".desk-stage"), sourceCanvas);
 
-function preview(source, canvas) {
-  const url = new URL("./demo/" + encodeURIComponent(source), import.meta.url);
-  const link = document.querySelector(canvas === sourceCanvas ? "#pdf-link" : "#detail-link");
-  const error = document.querySelector(canvas === sourceCanvas ? "#source-preview-error" : "#detail-preview-error");
-  error.hidden = true;
-  link.href = url.href;
-  link.setAttribute("aria-label", "Open PDF for " + invoices.get(source).invoice_number + " in a new tab");
-  if (canvas.dataset.source === source) return;
-  canvas.dataset.source = source;
-  canvas.classList.add("preview-loading");
-  if (!pdfs.has(source)) pdfs.set(source, getDocument({ url: url.href }).promise.then((pdf) => pdf.getPage(1)));
-  pdfs.get(source).then(async (page) => {
-    const viewport = page.getViewport({ scale: 1 });
+async function drawPdf(url) {
+  const task = getDocument({ url });
+  try {
+    const pdf = await task.promise;
+    const page = await pdf.getPage(1);
+    const viewport = page.getViewport({ scale: 2 });
     const image = document.createElement("canvas");
     image.width = viewport.width;
     image.height = viewport.height;
     await page.render({ canvasContext: image.getContext("2d"), viewport }).promise;
-    if (canvas.dataset.source !== source) return;
-    canvas.width = image.width;
-    canvas.height = image.height;
-    canvas.getContext("2d").drawImage(image, 0, 0);
-    canvas.classList.remove("preview-loading");
-    if (canvas === sourceCanvas) updatePage(true);
-  }).catch(() => {
-    if (canvas.dataset.source === source) {
-      delete canvas.dataset.source;
-      error.hidden = false;
-      if (canvas === sourceCanvas) updatePage(false);
-    }
-    pdfs.delete(source);
-  });
+    return image;
+  } finally {
+    await task.destroy();
+  }
 }
 
-const sourceCanvas = document.querySelector("#pdf-page");
-const updatePage = mountDesk(document.querySelector(".desk-stage"), sourceCanvas);
-select.addEventListener("change", () => {
-  if (selectedEvidence) compare(select.value);
-  else preview(select.value, sourceCanvas);
-});
-preview(select.value, sourceCanvas);
+async function preview(source) {
+  if (!source || sourceCanvas.dataset.source === source) return;
+  const url = new URL("./demo/" + encodeURIComponent(source), import.meta.url).href;
+  pdfLink.href = url;
+  pdfLink.setAttribute("aria-label", "Open PDF for " + invoices.get(source).invoice_number + " in a new tab");
+  previewError.hidden = true;
+  sourceCanvas.dataset.source = source;
+  sourceCanvas.classList.add("preview-loading");
+  sourceCanvas.removeAttribute("data-ready");
+  updatePage(false);
+  if (!pdfs.has(source)) pdfs.set(source, drawPdf(url));
+  try {
+    const image = await pdfs.get(source);
+    if (sourceCanvas.dataset.source !== source) return;
+    sourceCanvas.width = image.width;
+    sourceCanvas.height = image.height;
+    sourceCanvas.getContext("2d").drawImage(image, 0, 0);
+    sourceCanvas.classList.remove("preview-loading");
+    updatePage(true);
+    sourceCanvas.dataset.ready = "true";
+  } catch {
+    pdfs.delete(source);
+    if (sourceCanvas.dataset.source === source) {
+      delete sourceCanvas.dataset.source;
+      previewError.hidden = false;
+    }
+  }
+}
+
+function selectInvoice(source) {
+  if (selected !== source) decisionStatus.textContent = "";
+  selected = select.value = source;
+  document.querySelector("#source-id").textContent = invoices.get(source).invoice_number;
+  for (const [name, row] of rows) {
+    const active = name === source;
+    row.classList.toggle("selected", active);
+    row.querySelector(".inspect").setAttribute("aria-pressed", String(active));
+  }
+  preview(source);
+  if (!comparison.hidden) renderEvidence();
+}
+
+select.addEventListener("change", () => selectInvoice(select.value));
+preview(selected);
 
 function appendReportText(element, text) {
   for (const part of text.split(/(\*\*[^*]+\*\*|__[^_]+__)/g)) {
@@ -86,6 +117,7 @@ function appendReportText(element, text) {
 
 function renderReport(text) {
   report.replaceChildren();
+  reportAvailability.textContent = "Report available";
   let list;
   for (const line of text.split(/\r?\n/)) {
     const content = line.trim();
@@ -109,42 +141,38 @@ function mark(source, label, state = "waiting") {
   const row = rows.get(source);
   row.dataset.status = state;
   row.classList.toggle("missing", state === "missing");
-  row.classList.toggle("checked", state === "passed");
   row.querySelector(".state-label").textContent = label;
 }
 
-function describeIssue({ field, expected, actual }) {
-  const format = (value) => value == null ? "Missing"
-    : typeof value === "object" ? JSON.stringify(value)
-    : field.endsWith("amount_cents") && typeof value === "number"
-      ? "USD " + money.format(value / 100) : String(value);
-  return (issueLabels[field] ?? field) + " · Expected " + format(expected) + " · Actual " + format(actual);
+function setStatus(text, state = "") {
+  status.textContent = text;
+  status.classList.toggle("verified", state === "verified");
+  status.classList.toggle("unconfirmed", state === "unconfirmed");
 }
 
-function compare(source) {
-  selectedEvidence = source;
-  const invoice = invoices.get(source);
-  const check = checks.get(source);
-  select.value = source;
-  preview(source, sourceCanvas);
-  for (const [name, row] of rows) {
-    const active = name === source;
-    row.classList.toggle("selected", active);
-    row.querySelector(".inspect").setAttribute("aria-expanded", active);
+function formatIssue(field, value) {
+  if (value == null) return "Missing";
+  if (field.endsWith("amount_cents") && typeof value === "number") return "USD " + money.format(value / 100);
+  if (field === "duplicate" && typeof value === "object") {
+    const matching = value.in_batch_pdfs + " matching PDFs in this batch";
+    const entries = value.other_entries.map(([batch, file]) => "batch " + batch + " / " + file);
+    return [matching, ...entries].join(", ");
   }
+  return typeof value === "object" ? JSON.stringify(value) : String(value);
+}
+
+function renderEvidence() {
+  const invoice = invoices.get(selected);
+  const check = checks.get(selected);
   const issues = new Map((check?.issues ?? []).map((issue) => [issue.field, issue]));
-  comparison.hidden = false;
   document.querySelector("#invoice-id").textContent = invoice.invoice_number;
-  preview(source, document.querySelector("#detail-page"));
   const body = document.querySelector("#fields");
   body.replaceChildren();
-  const hasDraft = Object.keys(check?.register ?? {}).length > 0;
   for (const [field, label] of Object.entries({
-    supplier: "Supplier", invoice_number: "Invoice", amount_cents: "Amount · USD", po_number: "PO",
+    supplier: "Supplier", invoice_number: "Invoice", amount_cents: "Amount (USD)", po_number: "Purchase order",
   })) {
-    const issue = issues.get(field);
     const orderIssue = issues.get("order." + field) ?? (field === "po_number" ? issues.get("order") : null);
-    const values = [invoice[field], check?.register?.[field] ?? null, check?.order?.[field] ?? null];
+    const values = [invoice[field], check?.register?.[field], check?.order?.[field]];
     const row = body.insertRow();
     const heading = document.createElement("th");
     heading.scope = "row";
@@ -152,84 +180,72 @@ function compare(source) {
     row.append(heading);
     values.forEach((value, index) => {
       const cell = row.insertCell();
-      const span = document.createElement("span");
-      span.textContent = value == null ? (index === 1 && !hasDraft && check
-        ? (field === "supplier" ? "No draft" : "—") : "—")
-        : field === "amount_cents" ? money.format(value / 100) : String(value);
-      cell.dataset.label = ["Source PDF", "Register", "Purchase order"][index];
-      cell.append(span);
-      if ((index === 1 && (issue || check?.state === "missing")) || (index === 2 && orderIssue)) {
-        span.className = "absent";
-      }
+      cell.textContent = value == null ? "—" : field === "amount_cents" ? money.format(value / 100) : String(value);
+      cell.classList.toggle("identifier", value != null && (field === "invoice_number" || field === "po_number"));
+      cell.classList.toggle("absent", Boolean(index === 1 && (issues.has(field) || check?.state === "missing") || index === 2 && orderIssue));
     });
   }
-  issueList.replaceChildren();
-  for (const issue of check?.issues ?? []) {
-    const entry = document.createElement("li");
-    entry.textContent = describeIssue(issue);
-    issueList.append(entry);
-  }
-  issueList.hidden = !issueList.childElementCount;
   reviewActions.hidden = check?.state !== "review";
   for (const button of reviewActions.querySelectorAll("button")) button.disabled = !completed?.run || deciding;
-  document.querySelector("#review-reason").textContent = check?.reason ? "Review reason · " + check.reason : "";
-  decisionStatus.textContent = "";
+  document.querySelector("#review-reason").textContent = check?.reason ?? "";
 }
 
 function openEvidence(source, trigger) {
   evidenceTrigger = trigger;
-  compare(source);
-  evidenceTitle.focus({ preventScroll: true });
-  comparison.scrollIntoView({ block: "start", behavior: "instant" });
+  comparison.hidden = false;
+  compareButton.setAttribute("aria-expanded", "true");
+  decisionStatus.textContent = "";
+  selectInvoice(source);
+  if (trigger) {
+    evidenceTitle.focus({ preventScroll: true });
+    comparison.scrollIntoView({ block: "nearest" });
+  }
 }
 
-for (const button of document.querySelectorAll("[data-inspect]")) {
-  button.addEventListener("click", () => openEvidence(button.dataset.inspect, button));
+for (const [index, button] of selects.entries()) {
+  const source = button.dataset.inspect;
+  button.closest("tr").addEventListener("click", (event) => {
+    if (document.body.classList.contains("table-mode") || checks.get(source)?.state === "review") {
+      openEvidence(source, button);
+    } else {
+      if (!button.contains(event.target)) button.focus({ preventScroll: true });
+      selectInvoice(source);
+    }
+  });
+  button.addEventListener("keydown", (event) => {
+    const next = { ArrowUp: index - 1, ArrowDown: index + 1, Home: 0, End: selects.length - 1 }[event.key];
+    if (next === undefined || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    event.preventDefault();
+    if (!selects[next]) return;
+    selects[next].focus();
+    selectInvoice(selects[next].dataset.inspect);
+  });
 }
-document.querySelector("#source-evidence").addEventListener("click", (event) => openEvidence(select.value, event.currentTarget));
+compareButton.addEventListener("click", () => openEvidence(selected, compareButton));
 document.querySelector("#close-evidence").addEventListener("click", () => {
   comparison.hidden = true;
-  selectedEvidence = null;
-  for (const row of rows.values()) {
-    row.classList.remove("selected");
-    row.querySelector(".inspect").setAttribute("aria-expanded", "false");
-  }
-  if (evidenceTrigger?.offsetParent) evidenceTrigger.focus();
-  else rows.get(select.value)?.querySelector(".inspect").focus();
+  compareButton.setAttribute("aria-expanded", "false");
+  const target = evidenceTrigger?.isConnected && evidenceTrigger.offsetParent
+    ? evidenceTrigger : rows.get(selected)?.querySelector(".inspect");
+  target?.focus();
 });
 
 const toggle = document.querySelector("#table-toggle");
 toggle.addEventListener("click", () => {
   const enabled = document.body.classList.toggle("table-mode");
-  toggle.setAttribute("aria-pressed", enabled);
-  toggle.lastChild.textContent = enabled ? "Desk view" : "Table view";
+  toggle.setAttribute("aria-pressed", String(enabled));
+  toggle.querySelector("span").textContent = enabled ? "Desk view" : "Table view";
 });
-
-function reviewList(result) {
-  const items = document.querySelector("#review-items");
-  items.replaceChildren();
-  for (const item of result.documents.filter((entry) => entry.state === "review")) {
-    const row = document.createElement("div");
-    row.className = "review-row";
-    const link = document.createElement("button");
-    link.type = "button";
-    link.className = "text-button";
-    link.textContent = "Review " + invoices.get(item.source_file).invoice_number + " · " + invoices.get(item.source_file).supplier;
-    link.onclick = () => openEvidence(item.source_file, link);
-    row.append(link);
-    items.append(row);
-  }
-  tray.hidden = !items.childElementCount;
-}
 
 for (const button of reviewActions.querySelectorAll("[data-action]")) {
   button.addEventListener("click", async () => {
-    const source = selectedEvidence;
+    const source = selected;
     const item = checks.get(source);
     if (!completed?.run || item?.state !== "review" || deciding) return;
     deciding = true;
     const buttons = [...reviewActions.querySelectorAll("button")];
     buttons.forEach((control) => { control.disabled = true; });
+    run.disabled = true;
     decisionStatus.textContent = "Saving decision";
     const path = [completed.run, completed.batch, source, button.dataset.action].map(encodeURIComponent).join("/");
     try {
@@ -239,110 +255,144 @@ for (const button of reviewActions.querySelectorAll("[data-action]")) {
       const updated = await response.json();
       if (updated.error && !updated.documents.length) throw new Error();
       applyCheck(updated);
-      status.textContent = updated.error ? "Unconfirmed · " + updated.error :
-        "Decision recorded · " + (updated.status === "confirmed" ? "Verified" : "Unconfirmed");
-      status.classList.toggle("verified", !updated.error && updated.status === "confirmed");
-      decisionStatus.textContent = updated.error || "Decision recorded";
-      evidenceTitle.focus({ preventScroll: true });
+      if (selected === source && !comparison.hidden) {
+        decisionStatus.textContent = updated.error || "Decision recorded";
+        evidenceTitle.focus({ preventScroll: true });
+      }
     } catch {
-      decisionStatus.textContent = "Decision could not be saved. Try again.";
-      status.textContent = "Unconfirmed. Review decision unavailable.";
-      status.classList.remove("verified");
+      if (selected === source) decisionStatus.textContent = "Decision could not be saved. Try again.";
+      setStatus("Unconfirmed. Review decision unavailable.", "unconfirmed");
     } finally {
       deciding = false;
-      buttons.forEach((control) => { control.disabled = false; });
+      run.disabled = false;
+      buttons.forEach((control) => { control.disabled = checks.get(selected)?.state !== "review"; });
     }
   });
 }
 
+function renderFinding(item, target) {
+  const invoice = invoices.get(item.source_file);
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "text-button finding-link";
+  button.setAttribute("aria-controls", "comparison");
+  const id = document.createElement("span");
+  id.className = "identifier";
+  id.textContent = invoice.invoice_number;
+  button.append(id, " · " + invoice.supplier);
+  button.addEventListener("click", () => openEvidence(item.source_file, button));
+  target.append(button);
+
+  if (!item.issues.length) {
+    const reason = document.createElement("p");
+    reason.textContent = item.reason || labels[item.state];
+    target.append(reason);
+  }
+  for (const issue of item.issues) {
+    const values = document.createElement("div");
+    values.className = "finding-values";
+    const field = document.createElement("span");
+    field.textContent = issueLabels[issue.field] ?? issue.field;
+    values.append(field);
+    for (const [key, label] of [["expected", "Expected"], ["actual", "Actual"]]) {
+      const list = document.createElement("dl");
+      const term = document.createElement("dt");
+      term.textContent = label;
+      const detail = document.createElement("dd");
+      detail.className = key;
+      detail.textContent = formatIssue(issue.field, issue[key]);
+      list.append(term, detail);
+      values.append(list);
+    }
+    target.append(values);
+  }
+}
+
 function applyCheck(result) {
   const verified = result.status === "confirmed" && !result.error;
-  status.textContent = result.error ? "Unconfirmed · " + result.error : verified ? "Verified" : "Unconfirmed";
-  status.classList.toggle("verified", verified);
+  setStatus(result.error ? "Unconfirmed · " + result.error : verified ? "Verified" : "Unconfirmed",
+    verified ? "verified" : "unconfirmed");
+  if (result.error && !result.documents.length) {
+    checks.clear();
+    for (const [source, row] of rows) {
+      mark(source, "Check unavailable", "blocked");
+      row.querySelector(".money").textContent = "—";
+    }
+  }
   findings.replaceChildren();
-  let missingSource;
+  let exception;
+  let missing;
   for (const item of result.documents) {
     const source = item.source_file;
     checks.set(source, item);
-    const missing = item.state === "missing";
-    const labels = { passed: "Verified", missing: "Missing draft", review: "Needs review",
-      blocked: "Blocked", approved: "Approved", rejected: "Rejected" };
     mark(source, labels[item.state] ?? item.state, item.state);
     const actual = item.register?.amount_cents;
     rows.get(source).querySelector(".money").textContent = actual == null ? "—" : money.format(actual / 100);
     if (!["missing", "review", "blocked"].includes(item.state)) continue;
-
-    const invoice = invoices.get(source);
     const finding = document.createElement("li");
-    const link = document.createElement("button");
-    link.type = "button";
-    link.textContent = invoice.invoice_number;
-    link.setAttribute("aria-label", "Compare invoice " + invoice.invoice_number);
-    link.addEventListener("click", () => openEvidence(source, link));
-    finding.append(link, " · " + invoice.supplier);
-    const details = item.issues.length ? item.issues.map(describeIssue) : [item.reason || labels[item.state]];
-    for (const text of details) {
-      const detail = document.createElement("p");
-      detail.textContent = text;
-      finding.append(detail);
-    }
-    finding.classList.toggle("discrepancy", item.issues.length > 0);
+    renderFinding(item, finding);
     findings.append(finding);
-    if (missing) {
-      missingSource ??= source;
-      if (!firstCheck.textContent) {
-        firstCheck.textContent = "Initial check · " + invoice.invoice_number + " · " + details.join(" / ");
-      }
+    exception ??= source;
+    if (item.state === "missing") {
+      missing ??= source;
+      initialMissing ??= item;
     }
   }
   findings.hidden = !findings.childElementCount;
-  firstCheck.hidden = Boolean(missingSource) || !firstCheck.textContent;
-  if (selectedEvidence || missingSource) compare(selectedEvidence ?? missingSource);
-  reviewList(result);
+  if (initialMissing && !missing && !firstCheck.childElementCount) {
+    const title = document.createElement("p");
+    title.textContent = "First check · Missing draft";
+    firstCheck.append(title);
+    renderFinding(initialMissing, firstCheck);
+    firstCheck.hidden = false;
+  }
+  const next = missing ?? exception;
+  if (next && (comparison.hidden || !evidenceTrigger && checks.get(selected)?.state === "passed")) {
+    openEvidence(next);
+  } else if (!comparison.hidden) {
+    renderEvidence();
+  }
 }
 
 function show(event) {
   if (event.kind === "saved") {
-    rows.get(event.source).querySelector(".money").textContent = money.format(event.amount / 100);
-    mark(event.source, "Save reported", "reported");
+    if (!checks.has(event.source)) mark(event.source, "Save reported", "reported");
   } else if (event.kind === "report") {
     renderReport(event.text);
-    status.textContent = "Checking the register";
+    setStatus("Checking the register");
   } else if (event.kind === "check") {
     applyCheck(event.result);
   } else if (event.kind === "retry") {
-    status.textContent = "Retrying " + invoices.get(event.source).invoice_number;
+    setStatus("Unconfirmed · Retrying " + invoices.get(event.source).invoice_number, "unconfirmed");
   } else if (event.kind === "handoff") {
-    mark(event.source, "Needs review", "review");
+    mark(event.source, "Handoff reported", "reported");
   } else if (event.kind === "done") {
     completed = event;
-    for (const button of reviewActions.querySelectorAll("button")) button.disabled = deciding;
+    if (!comparison.hidden) renderEvidence();
   } else if (event.kind === "error") {
-    status.textContent = event.text + " Check the server configuration, then run again.";
-    status.classList.remove("verified");
+    setStatus(event.text + " Check the server configuration, then run again.", "unconfirmed");
     completed = event;
   }
 }
 
 run.addEventListener("click", async () => {
+  const runLabel = run.querySelector("span");
   run.disabled = true;
+  runLabel.textContent = "Processing…";
   checks.clear();
-  completed = null;
-  selectedEvidence = null;
-  comparison.hidden = tray.hidden = true;
-  findings.hidden = true;
+  completed = evidenceTrigger = initialMissing = null;
+  comparison.hidden = findings.hidden = firstCheck.hidden = true;
+  compareButton.setAttribute("aria-expanded", "false");
   findings.replaceChildren();
-  firstCheck.textContent = "";
-  firstCheck.hidden = true;
+  firstCheck.replaceChildren();
+  decisionStatus.textContent = "";
   for (const [source, row] of rows) {
-    row.classList.remove("selected");
-    row.querySelector(".inspect").setAttribute("aria-expanded", "false");
-    mark(source, "Waiting");
+    mark(source, "Pending");
     row.querySelector(".money").textContent = "—";
   }
-  status.classList.remove("verified");
-  status.textContent = "Processing invoices";
+  setStatus("Processing invoices");
   report.textContent = "Waiting for the agent report";
+  reportAvailability.textContent = "Waiting for report";
   try {
     const response = await fetch("design-preview/run", { method: "POST" });
     if (!response.ok || !response.body) throw new Error();
@@ -360,10 +410,10 @@ run.addEventListener("click", async () => {
     }
     if (!completed) throw new Error();
   } catch {
-    status.textContent = "Unconfirmed. The live run did not finish. Check the connection, then run again.";
-    status.classList.remove("verified");
+    setStatus("Unconfirmed. The live run did not finish. Check the connection, then run again.", "unconfirmed");
   } finally {
+    if (reportAvailability.textContent === "Waiting for report") reportAvailability.textContent = "No report received";
     run.disabled = false;
-    run.querySelector("span").textContent = "Run again";
+    runLabel.textContent = "Run again";
   }
 });

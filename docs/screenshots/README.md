@@ -1,11 +1,14 @@
 # Accounting desk visual checks
 
-The current navy scene with the graphite holder and aluminum clip is captured
-before a batch starts at [1920×1080](desk/navy-1920x1080.png) and
-[1366×768](desk/navy-1366x768.png). The PDF is the first page of the Northline
-Paper Co. demo invoice.
+The reconciliation workspace is captured before a batch starts at
+[1920×1080](desk/reconciliation-1920x1080.png) and
+[1366×768](desk/reconciliation-1366x768.png). The selected row opens the
+Northline Paper Co. source invoice beside the register.
 
 ## Earlier workspace
+
+The navy scene with the graphite holder and aluminum clip is available at
+[1920×1080](desk/navy-1920x1080.png) and [1366×768](desk/navy-1366x768.png).
 
 The earlier aluminum holder study is available at [1920×1080](desk/holder-1920x1080.png)
 and [1366×768](desk/holder-1366x768.png).
@@ -18,7 +21,7 @@ The earlier [desk captures](desk/) show the ready, missing-draft and verified st
 the real demo PDFs and the SQLite verifier. The [capture report](desk/capture-report.json)
 records the final status and browser errors.
 
-The [site-check contact sheet](site-check/sheet.jpg) and
+The earlier [site-check contact sheet](site-check/sheet.jpg) and
 [report](site-check/report.json) cover Chromium and WebKit at desktop, tablet
 and phone widths, plus reduced motion. The installed site-check script runs
 with the two requested desktop heights through a small local wrapper. The
@@ -44,7 +47,7 @@ var\site-check-venv\Scripts\python -m playwright install chromium webkit
 With the site-check skill installed at its default location, run
 
 ~~~powershell
-var\site-check-venv\Scripts\python scripts/run_site_check.py http://127.0.0.1:8000/design-preview --out var/site-check-results --widths 1920,1366,768,390 --browser both --ready "document.querySelector('#pdf-page')?.width === 612 && !document.querySelector('#pdf-page').classList.contains('preview-loading')"
+var\site-check-venv\Scripts\python scripts/run_site_check.py http://127.0.0.1:8000/design-preview --out var/site-check-results --widths 1920,1366,768,390 --browser both --ready "document.querySelector('#pdf-page')?.dataset.ready === 'true'"
 var\site-check-venv\Scripts\python scripts/capture_desk.py --url http://127.0.0.1:8000/design-preview --out var/desk-captures
 ~~~
 
