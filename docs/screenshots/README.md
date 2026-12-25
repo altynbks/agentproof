@@ -1,5 +1,24 @@
 # Accounting desk visual checks
 
+## Financial workspace
+
+| State | 1366×768 | 1920×1080 |
+| --- | --- | --- |
+| Ready | [Screenshot](financial-desk/ready-1366x768.png) | [Screenshot](financial-desk/ready-1920x1080.png) |
+| Amount mismatch | [Screenshot](financial-desk/discrepancy-1366x768.png) | [Screenshot](financial-desk/discrepancy-1920x1080.png) |
+
+The mismatch captures use the demo PDFs and an offline agent fixture. The
+fixture submits drafts through the actual tools and introduces a USD 1.00
+draft discrepancy for Meridian Packaging. The real SQLite verifier reports
+the difference through SSE after recovering the missing Cedar Print Works draft.
+
+The [site-check contact sheet](financial-desk/site-check.jpg) and
+[report](financial-desk/site-check.json) cover Chromium and WebKit at both
+desktop sizes, 768px and 390px, plus reduced motion. These checks ran in
+headless browsers.
+
+## Previous reconciliation workspace
+
 The reconciliation workspace is captured before a batch starts at
 [1920×1080](desk/reconciliation-1920x1080.png) and
 [1366×768](desk/reconciliation-1366x768.png). The selected row opens the

@@ -1,27 +1,42 @@
-# AgentProof accounting desk
+# AgentProof Accounting desk
 
-## Art direction
-
-- **Product.** An accountant reconciles supplier invoices against drafts and purchase orders, then resolves exceptions with the source at hand.
-- **Character.** Precise, quiet, and accountable.
-- **World.** A white register on a cool gray work surface, with a slate document well on the right.
-- **Focus.** Give the register the larger share of the layout. The PDF is the one material detail, a stack of real invoice pages on a thin matte backing.
-- **Signature.** The selected invoice number links the register, the source preview and the evidence from the independent check.
-
-Use a queue beside its source and actions, as in [Ramp accounts payable](https://ramp.com/accounts-payable). Use stable columns and aligned amounts, as in [Mercury Transactions](https://mercury.com/blog/updated-transactions-page). Keep navigation shallow and aligned, drawing on [Linear](https://linear.app/now/how-we-redesigned-the-linear-ui). Use the [Geist type system](https://vercel.com/geist/typography) for explicit roles and consistent metrics.
+The Accounting desk is an operational workspace for reconciling supplier
+invoices. It starts with the invoice register and keeps the selected source
+PDF in view while the accountant inspects a discrepancy or records a decision.
 
 ## Visual system
 
-Use Geist Sans at 32px/500 for the page, 20px/600 for sections, 15px/400 for body and invoice amounts, and 13px/400 for secondary labels. Supplier names use 15px/600. Use Geist Mono for invoice and PO identifiers and right-aligned tabular Geist Sans for money. Both typefaces are served locally.
+- The navy `#142B40` header carries the white AgentProof wordmark and compact
+  workspace navigation. The white register and viewer sit on `#F4F5F7`.
+  Primary text is `#17212B` and the primary action is `#2459D3`.
+- Set the page title in Geist Sans at 32px/600 and body copy at 15px/400.
+  Use Geist Mono for invoice IDs, purchase order numbers and monetary values.
+  Both fonts are served locally.
+- The register takes three fifths of the desktop workspace. PDF and draft
+  amounts share a two-decimal USD format and align right. A pale blue row and
+  its invoice ID carry selection. Status labels use both text and semantic
+  color.
+- The source panel shows the actual PDF upright in a pale blue document well.
+  A thin edge and contact shadow give the page depth. The well scrolls on
+  smaller screens and the full PDF is available in a separate tab.
 
-Cool gray `#F2F3F5` frames white `#FFFFFF` surfaces with text `#17212B`, secondary text `#526170` and rules `#DCE1E6`. Use blue `#2459D3` for the primary action and focus, green `#246344` for verification and red `#A52D29` for discrepancies. Selection uses a full-width pale blue tint. Fine row rules guide scanning and a neutral surface anchors the independent result.
+## Evidence
 
-## Register and evidence
+Independent check has its own blue surface below the register. Each finding
+names the invoice and supplier, then gives the field, expected value and
+actual value. Selecting the finding opens the matching PDF and field
+comparison. Approve and Reject are available alongside the evidence. The
+first missing-draft finding stays visible after a retry. The agent's account
+is available in the compact Agent report disclosure.
 
-The register comes first. Selecting an invoice by mouse or keyboard updates the adjacent PDF and identifies the selected row. Arrow keys move between invoices. Table view gives the register the full width and keeps the flat PDF available when comparing fields. On narrow screens the register, source preview and check stack in reading order.
+At narrow widths, the register, PDF and check stack. The compact register
+shows the supplier, invoice ID, draft amount and status. Compare fields
+provides the source amount and purchase order. Table view expands the ledger
+and restores the preview when evidence opens. The workspace uses static
+layout and visible keyboard focus.
 
-Independent check follows the register and shows the actual verification state. A discrepancy names the invoice and presents expected and actual values. The document and comparisons are available in the same workspace, with Approve and Reject after the evidence. A recovered write leaves the first finding visible. The agent's report is available in a disclosure below the independent check.
+## References
 
-## Source PDF
-
-PDF.js draws the selected page onto the upper sheet. A fixed near-overhead view gives the PDF most of the slate well and exposes the offset edges of the thin stack. Soft directional light defines the sheets, and a close contact shadow anchors them to the surface. The scene renders on mount, resize and document changes. The flat PDF is available through an adjacent link and is used as the embedded preview when WebGL is unavailable.
+- Keep invoice review beside the original document. [Ramp Bill Pay](https://ramp.com/accounts-payable)
+- Keep transaction details in a scannable, aligned register. [Mercury Transactions](https://mercury.com/blog/updated-transactions-page)
+- Distinguish body copy, control labels and numeric fields through type roles. [Geist typography](https://vercel.com/geist/typography)

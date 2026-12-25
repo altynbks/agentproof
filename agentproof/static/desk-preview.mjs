@@ -1,5 +1,4 @@
 import { getDocument, GlobalWorkerOptions } from "./vendor/pdf.mjs";
-import { mountDesk } from "./desk-scene.mjs";
 
 const invoices = new Map(JSON.parse(document.querySelector("#desk-invoices").textContent)
   .map((invoice) => [invoice.source, invoice]));
@@ -18,6 +17,8 @@ const reviewActions = document.querySelector("#review-actions");
 const decisionStatus = document.querySelector("#decision-status");
 const evidenceTitle = document.querySelector("#evidence-title");
 const sourceCanvas = document.querySelector("#pdf-page");
+const sourceStage = sourceCanvas.parentElement;
+const sourceLoading = document.querySelector("#source-loading");
 const pdfLink = document.querySelector("#pdf-link");
 const previewError = document.querySelector("#source-preview-error");
 const money = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -40,7 +41,6 @@ let deciding = false;
 
 GlobalWorkerOptions.workerSrc = new URL("./vendor/pdf.worker.mjs", import.meta.url).href;
 const pdfs = new Map();
-const updatePage = mountDesk(document.querySelector(".desk-stage"), sourceCanvas);
 
 async function drawPdf(url) {
   const task = getDocument({ url });
@@ -65,9 +65,10 @@ async function preview(source) {
   pdfLink.setAttribute("aria-label", "Open PDF for " + invoices.get(source).invoice_number + " in a new tab");
   previewError.hidden = true;
   sourceCanvas.dataset.source = source;
-  sourceCanvas.classList.add("preview-loading");
+  sourceCanvas.hidden = true;
+  sourceLoading.hidden = false;
+  sourceStage.scrollTop = 0;
   sourceCanvas.removeAttribute("data-ready");
-  updatePage(false);
   if (!pdfs.has(source)) pdfs.set(source, drawPdf(url));
   try {
     const image = await pdfs.get(source);
@@ -75,13 +76,14 @@ async function preview(source) {
     sourceCanvas.width = image.width;
     sourceCanvas.height = image.height;
     sourceCanvas.getContext("2d").drawImage(image, 0, 0);
-    sourceCanvas.classList.remove("preview-loading");
-    updatePage(true);
+    sourceCanvas.hidden = false;
+    sourceLoading.hidden = true;
     sourceCanvas.dataset.ready = "true";
   } catch {
     pdfs.delete(source);
     if (sourceCanvas.dataset.source === source) {
       delete sourceCanvas.dataset.source;
+      sourceLoading.hidden = true;
       previewError.hidden = false;
     }
   }
@@ -181,7 +183,7 @@ function renderEvidence() {
     values.forEach((value, index) => {
       const cell = row.insertCell();
       cell.textContent = value == null ? "—" : field === "amount_cents" ? money.format(value / 100) : String(value);
-      cell.classList.toggle("identifier", value != null && (field === "invoice_number" || field === "po_number"));
+      cell.classList.toggle("identifier", value != null && field !== "supplier");
       cell.classList.toggle("absent", Boolean(index === 1 && (issues.has(field) || check?.state === "missing") || index === 2 && orderIssue));
     });
   }
@@ -301,6 +303,9 @@ function renderFinding(item, target) {
       const detail = document.createElement("dd");
       detail.className = key;
       detail.textContent = formatIssue(issue.field, issue[key]);
+      if (issue[key] != null && (typeof issue[key] === "number" || ["invoice_number", "po_number"].includes(issue.field))) {
+        detail.classList.add("identifier");
+      }
       list.append(term, detail);
       values.append(list);
     }
@@ -316,7 +321,7 @@ function applyCheck(result) {
     checks.clear();
     for (const [source, row] of rows) {
       mark(source, "Check unavailable", "blocked");
-      row.querySelector(".money").textContent = "—";
+      row.querySelector(".draft-amount").textContent = "—";
     }
   }
   findings.replaceChildren();
@@ -327,7 +332,7 @@ function applyCheck(result) {
     checks.set(source, item);
     mark(source, labels[item.state] ?? item.state, item.state);
     const actual = item.register?.amount_cents;
-    rows.get(source).querySelector(".money").textContent = actual == null ? "—" : money.format(actual / 100);
+    rows.get(source).querySelector(".draft-amount").textContent = actual == null ? "—" : money.format(actual / 100);
     if (!["missing", "review", "blocked"].includes(item.state)) continue;
     const finding = document.createElement("li");
     renderFinding(item, finding);
@@ -388,7 +393,7 @@ run.addEventListener("click", async () => {
   decisionStatus.textContent = "";
   for (const [source, row] of rows) {
     mark(source, "Pending");
-    row.querySelector(".money").textContent = "—";
+    row.querySelector(".draft-amount").textContent = "—";
   }
   setStatus("Processing invoices");
   report.textContent = "Waiting for the agent report";
