@@ -10,7 +10,7 @@ Take the consistent alignment, restrained application chrome and clear content h
 
 ## Materials and typography
 
-The source dock has a bevelled aluminum body, a shallow sloped support, a low front retainer and five separate paper leaves. PDF.js renders the actual selected invoice page onto the top sheet. A fixed camera, an upper-left softbox and contact shadows make the assembly legible at a glance. The rest of the workspace uses local IBM Plex Sans for interface text and IBM Plex Mono for identifiers and currency.
+The document holder is a narrow, bevelled aluminum plate with a folded spring clip. Five paper leaves fan out from the clip so their individual cut edges are visible. PDF.js renders the selected invoice page onto the top sheet. A fixed orthographic camera and soft contact shadows show the thickness of the metal and paper. The rest of the workspace uses local IBM Plex Sans for interface text and IBM Plex Mono for identifiers and currency.
 
 Warm white and graphite are the default. Green marks verified outcomes. Red flags mismatched evidence and missing register entries. Pending, reported and review states carry explicit text on neutral surfaces.
 
@@ -18,4 +18,4 @@ Warm white and graphite are the default. Green marks verified outcomes. Red flag
 
 The Three.js scene renders on mount, resize and PDF selection. The underlying HTML canvas is the PDF preview when WebGL is unavailable. Table view gives the full work area to the flat register and keeps row-level evidence available. On narrow screens the register and source controls stack with no horizontal document overflow.
 
-SSE updates register data and statuses as events arrive. Save acknowledgments describe what the agent reported, and an independent register read supplies the verification state. Source PDF, register and purchase-order values can be compared in the evidence panel. Internal app navigation, PDF selection and decisions use standard focusable HTML controls.
+SSE updates register data and statuses as events arrive. Save acknowledgments describe what the agent reported, and an independent register read supplies the verification state. The independent check shows the invoice ID, supplier and expected and actual values for unresolved discrepancies. The initial missing write remains visible after a retry. Source PDF, register and purchase-order values can be compared in the evidence panel.

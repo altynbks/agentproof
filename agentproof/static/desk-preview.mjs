@@ -7,16 +7,21 @@ const select = document.querySelector("#source-select");
 const run = document.querySelector("#run");
 const status = document.querySelector("#run-status");
 const firstCheck = document.querySelector("#first-check");
+const findings = document.querySelector("#check-findings");
 const report = document.querySelector("#report");
 const comparison = document.querySelector("#comparison");
 const tray = document.querySelector("#review-tray");
-const count = document.querySelector("#count");
 const reviewActions = document.querySelector("#review-actions");
 const decisionStatus = document.querySelector("#decision-status");
 const evidenceTitle = document.querySelector("#evidence-title");
 const issueList = document.querySelector("#evidence-issues");
 const money = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const saved = new Set();
+const issueLabels = {
+  entry: "Register entry", "entry count": "Register entry count", order: "Purchase order",
+  duplicate: "Duplicate invoice", PDF: "Source PDF", supplier: "Supplier",
+  invoice_number: "Invoice number", amount_cents: "Amount", po_number: "Purchase order number",
+  "order.supplier": "Order supplier", "order.amount_cents": "Order amount",
+};
 const checks = new Map();
 let selectedEvidence;
 let completed;
@@ -67,10 +72,6 @@ select.addEventListener("change", () => {
 });
 preview(select.value, sourceCanvas);
 
-function tally() {
-  count.textContent = saved.size;
-}
-
 function appendReportText(element, text) {
   for (const part of text.split(/(\*\*[^*]+\*\*|__[^_]+__)/g)) {
     if (part.startsWith("**") && part.endsWith("**") || part.startsWith("__") && part.endsWith("__")) {
@@ -104,11 +105,20 @@ function renderReport(text) {
   }
 }
 
-function mark(source, label, className = "") {
+function mark(source, label, state = "waiting") {
   const row = rows.get(source);
-  row.classList.toggle("missing", className === "missing");
-  row.classList.toggle("checked", className === "checked");
-  row.querySelector(".state").textContent = label;
+  row.dataset.status = state;
+  row.classList.toggle("missing", state === "missing");
+  row.classList.toggle("checked", state === "passed");
+  row.querySelector(".state-label").textContent = label;
+}
+
+function describeIssue({ field, expected, actual }) {
+  const format = (value) => value == null ? "Missing"
+    : typeof value === "object" ? JSON.stringify(value)
+    : field.endsWith("amount_cents") && typeof value === "number"
+      ? "USD " + money.format(value / 100) : String(value);
+  return (issueLabels[field] ?? field) + " · Expected " + format(expected) + " · Actual " + format(actual);
 }
 
 function compare(source) {
@@ -156,16 +166,7 @@ function compare(source) {
   issueList.replaceChildren();
   for (const issue of check?.issues ?? []) {
     const entry = document.createElement("li");
-    const format = (value) => value == null ? "Missing"
-      : typeof value === "object" ? JSON.stringify(value)
-      : issue.field.endsWith("amount_cents") && typeof value === "number"
-        ? "USD " + money.format(value / 100) : String(value);
-    const labels = { entry: "Register entry", order: "Purchase order", duplicate: "Duplicate invoice",
-      PDF: "Source PDF", supplier: "Supplier", invoice_number: "Invoice number",
-      amount_cents: "Amount", po_number: "Purchase order number",
-      "order.supplier": "Order supplier", "order.amount_cents": "Order amount" };
-    entry.textContent = (labels[issue.field] ?? issue.field) + " · Expected " + format(issue.expected) +
-      " · Actual " + format(issue.actual);
+    entry.textContent = describeIssue(issue);
     issueList.append(entry);
   }
   issueList.hidden = !issueList.childElementCount;
@@ -255,33 +256,55 @@ for (const button of reviewActions.querySelectorAll("[data-action]")) {
 }
 
 function applyCheck(result) {
+  const verified = result.status === "confirmed" && !result.error;
+  status.textContent = result.error ? "Unconfirmed · " + result.error : verified ? "Verified" : "Unconfirmed";
+  status.classList.toggle("verified", verified);
+  findings.replaceChildren();
   let missingSource;
   for (const item of result.documents) {
     const source = item.source_file;
     checks.set(source, item);
     const missing = item.state === "missing";
-    const labels = { passed: "Verified", review: "Needs review", blocked: "Blocked", approved: "Approved", rejected: "Rejected" };
-    mark(source, missing ? "Missing draft" : labels[item.state] ?? item.state,
-      missing ? "missing" : item.state === "passed" ? "checked" : item.state === "blocked" ? "blocked" : "");
+    const labels = { passed: "Verified", missing: "Missing draft", review: "Needs review",
+      blocked: "Blocked", approved: "Approved", rejected: "Rejected" };
+    mark(source, labels[item.state] ?? item.state, item.state);
     const actual = item.register?.amount_cents;
     rows.get(source).querySelector(".money").textContent = actual == null ? "—" : money.format(actual / 100);
+    if (!["missing", "review", "blocked"].includes(item.state)) continue;
+
+    const invoice = invoices.get(source);
+    const finding = document.createElement("li");
+    const link = document.createElement("button");
+    link.type = "button";
+    link.textContent = invoice.invoice_number;
+    link.setAttribute("aria-label", "Compare invoice " + invoice.invoice_number);
+    link.addEventListener("click", () => openEvidence(source, link));
+    finding.append(link, " · " + invoice.supplier);
+    const details = item.issues.length ? item.issues.map(describeIssue) : [item.reason || labels[item.state]];
+    for (const text of details) {
+      const detail = document.createElement("p");
+      detail.textContent = text;
+      finding.append(detail);
+    }
+    finding.classList.toggle("discrepancy", item.issues.length > 0);
+    findings.append(finding);
     if (missing) {
       missingSource ??= source;
-      status.textContent = "Unconfirmed · Register entry missing";
-      firstCheck.textContent = "First check found no entry for " + invoices.get(source).invoice_number + ".";
-      firstCheck.hidden = false;
+      if (!firstCheck.textContent) {
+        firstCheck.textContent = "Initial check · " + invoice.invoice_number + " · " + details.join(" / ");
+      }
     }
   }
+  findings.hidden = !findings.childElementCount;
+  firstCheck.hidden = Boolean(missingSource) || !firstCheck.textContent;
   if (selectedEvidence || missingSource) compare(selectedEvidence ?? missingSource);
   reviewList(result);
 }
 
 function show(event) {
   if (event.kind === "saved") {
-    saved.add(event.source);
     rows.get(event.source).querySelector(".money").textContent = money.format(event.amount / 100);
-    mark(event.source, "Save reported");
-    tally();
+    mark(event.source, "Save reported", "reported");
   } else if (event.kind === "report") {
     renderReport(event.text);
     status.textContent = "Checking the register";
@@ -290,25 +313,26 @@ function show(event) {
   } else if (event.kind === "retry") {
     status.textContent = "Retrying " + invoices.get(event.source).invoice_number;
   } else if (event.kind === "handoff") {
-    mark(event.source, "Needs review");
+    mark(event.source, "Needs review", "review");
   } else if (event.kind === "done") {
     completed = event;
     for (const button of reviewActions.querySelectorAll("button")) button.disabled = deciding;
-    status.textContent = event.status === "confirmed" ? "Verified" : "Unconfirmed";
-    status.classList.toggle("verified", event.status === "confirmed");
   } else if (event.kind === "error") {
     status.textContent = event.text + " Check the server configuration, then run again.";
+    status.classList.remove("verified");
     completed = event;
   }
 }
 
 run.addEventListener("click", async () => {
   run.disabled = true;
-  saved.clear();
   checks.clear();
   completed = null;
   selectedEvidence = null;
   comparison.hidden = tray.hidden = true;
+  findings.hidden = true;
+  findings.replaceChildren();
+  firstCheck.textContent = "";
   firstCheck.hidden = true;
   for (const [source, row] of rows) {
     row.classList.remove("selected");
@@ -316,7 +340,6 @@ run.addEventListener("click", async () => {
     mark(source, "Waiting");
     row.querySelector(".money").textContent = "—";
   }
-  tally();
   status.classList.remove("verified");
   status.textContent = "Processing invoices";
   report.textContent = "Waiting for the agent report";
@@ -338,9 +361,9 @@ run.addEventListener("click", async () => {
     if (!completed) throw new Error();
   } catch {
     status.textContent = "Unconfirmed. The live run did not finish. Check the connection, then run again.";
+    status.classList.remove("verified");
   } finally {
     run.disabled = false;
     run.querySelector("span").textContent = "Run again";
   }
 });
-tally();

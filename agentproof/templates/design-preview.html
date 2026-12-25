@@ -37,16 +37,17 @@
     </section>
     <section class="ledger" aria-labelledby="register-title">
       <div class="section-title"><h2 id="register-title">Invoice register</h2><span>{{ invoices|length }} invoices</span></div>
-      <table class="register" aria-labelledby="register-title"><thead><tr><th scope="col">Supplier / Invoice</th><th scope="col" class="order">Source PO</th><th scope="col">Draft amount <span class="currency">USD</span></th><th scope="col">Status</th></tr></thead>
+      <table class="register" aria-labelledby="register-title"><thead><tr><th scope="col">Supplier / Invoice</th><th scope="col" class="order">Source PO</th><th scope="col">Draft <span class="currency">USD</span></th><th scope="col">Status</th></tr></thead>
         <tbody>{% for item in invoices %}
           <tr data-source="{{ item.source }}"><td><button class="inspect" type="button" data-inspect="{{ item.source }}" aria-controls="comparison" aria-expanded="false"><img src="{{ url_for('static', path='vendor/file-text.svg') }}" alt=""><span>{{ item.supplier }}<small>{{ item.invoice_number }}</small></span></button></td>
           <td class="order">{{ item.po_number }}</td>
-          <td class="money">—</td><td class="state">Waiting</td></tr>
+          <td class="money">—</td><td class="state"><span class="state-label">Waiting</span></td></tr>
         {% endfor %}</tbody></table>
       <div class="desk-summary">
-        <section class="agent-note"><h3>Agent report</h3><p class="acknowledgments"><span id="count">0</span> / {{ invoices|length }} saves acknowledged</p><div id="report">Waiting to run</div></section>
-        <section class="verification-note"><h3>Independent check</h3><p id="run-status" class="run-status" role="status">Ready to run.</p>
-          <p id="first-check" class="first-check" role="status" hidden></p></section>
+        <section class="agent-note"><h3><img src="{{ url_for('static', path='vendor/file-text.svg') }}" alt="">Agent report</h3><div id="report">Waiting to run</div></section>
+        <section class="verification-note"><h3><img src="{{ url_for('static', path='vendor/scan-search.svg') }}" alt="">Independent check</h3><p id="run-status" class="run-status" role="status">Ready to run.</p>
+          <ul id="check-findings" class="check-findings" aria-live="polite" hidden></ul>
+          <p id="first-check" class="first-check" hidden></p></section>
       </div>
     </section>
   </section>
