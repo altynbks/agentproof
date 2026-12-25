@@ -110,6 +110,26 @@ h2 { font-size: 16px; font-weight: 600; letter-spacing: 0; }
   color: var(--red); background: var(--red-surface);
 }
 
+.queue-table [data-status="review"] .state-label::before,
+.run-status.unconfirmed::before,
+.queue-table [data-status="passed"] .state-label::before {
+  width: 16px;
+  height: 16px;
+  border: 0;
+  border-radius: 0;
+  background: currentColor;
+  flex: none;
+}
+.queue-table [data-status="review"] .state-label::before,
+.run-status.unconfirmed::before {
+  -webkit-mask: url("vendor/triangle-alert.svg") center / contain no-repeat;
+  mask: url("vendor/triangle-alert.svg") center / contain no-repeat;
+}
+.queue-table [data-status="passed"] .state-label::before {
+  -webkit-mask: url("vendor/circle-check.svg") center / contain no-repeat;
+  mask: url("vendor/circle-check.svg") center / contain no-repeat;
+}
+
 .case-panel {
   display: flex;
   flex-direction: column;
