@@ -18,30 +18,30 @@ function addContactShadow(scene) {
   const pixels = context.createImageData(size, size);
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
-      const dx = Math.max(16 - x, x - 111, 0);
-      const dy = Math.max(16 - y, y - 111, 0);
+      const dx = Math.max(12 - x, x - 115, 0);
+      const dy = Math.max(10 - y, y - 117, 0);
       const offset = (y * size + x) * 4;
-      pixels.data.set([13, 20, 30, 135 * Math.exp(-(dx * dx + dy * dy) / 29)], offset);
+      pixels.data.set([13, 20, 30, 118 * Math.exp(-(dx * dx + dy * dy) / 17)], offset);
     }
   }
   context.putImageData(pixels, 0, 0);
   const map = new THREE.CanvasTexture(canvas);
   map.colorSpace = THREE.SRGBColorSpace;
-  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(306, 386), new THREE.MeshBasicMaterial({
+  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(276, 340), new THREE.MeshBasicMaterial({
     map, transparent: true, depthWrite: false,
   }));
   shadow.rotation.x = -Math.PI / 2;
-  shadow.position.set(3, 0, 5);
+  shadow.position.set(1, 0, 2);
   scene.add(shadow);
 }
 
 function buildStack(scene, count) {
   const stack = new THREE.Group();
-  stack.rotation.y = -0.028;
+  stack.rotation.y = -0.014;
   scene.add(stack);
 
   const fiberboard = new THREE.MeshStandardMaterial({ color: "#414448", roughness: 0.97 });
-  const mattePaper = ["#e2dfd8", "#f1eee7"].map((color) =>
+  const mattePaper = ["#d7d4cc", "#ebe8e0"].map((color) =>
     new THREE.MeshStandardMaterial({ color, roughness: 1 }));
   const backing = sheet(stack, BACKING, fiberboard);
   backing.position.set(-3, BACKING.thickness / 2 + 0.03, -3);
@@ -49,8 +49,8 @@ function buildStack(scene, count) {
   for (let i = 0; i < count; i++) {
     const distance = count - 1 - i;
     const leaf = sheet(stack, PAPER, mattePaper[i % mattePaper.length]);
-    leaf.position.set(-1.7 * distance, BACKING.thickness + PAPER.thickness * (i + 0.5), -1.35 * distance);
-    leaf.rotation.y = distance * 0.007;
+    leaf.position.set(-1.55 * distance, BACKING.thickness + PAPER.thickness * (i + 0.5), -1.65 * distance);
+    leaf.rotation.y = distance * 0.004;
   }
 
   const pageMaterial = new THREE.MeshBasicMaterial({
@@ -80,9 +80,9 @@ export function mountDesk(stage, pdf) {
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   const scene = new THREE.Scene();
-  const key = new THREE.DirectionalLight("#fff8ed", 2.4);
-  key.position.set(-270, 480, -180);
-  scene.add(key, new THREE.HemisphereLight("#eef4ff", "#8994a2", 1.45));
+  const key = new THREE.DirectionalLight("#fff9f1", 1.9);
+  key.position.set(-240, 520, -180);
+  scene.add(key, new THREE.HemisphereLight("#f5f7fa", "#87919c", 1.35));
   addContactShadow(scene);
   const page = buildStack(scene, Math.min(5, count));
   const texture = new THREE.CanvasTexture(pdf);
@@ -90,7 +90,7 @@ export function mountDesk(stage, pdf) {
   texture.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 8);
 
   const camera = new THREE.PerspectiveCamera(24, 1, 440, 1120);
-  camera.position.set(14, 760, 165);
+  camera.position.set(1, 760, 104);
   const target = new THREE.Vector3(-2, 0, 3);
   camera.lookAt(target);
   const distance = camera.position.distanceTo(target);
@@ -101,7 +101,7 @@ export function mountDesk(stage, pdf) {
     const { clientWidth: width, clientHeight: height } = stage;
     if (contextLost || !width || !height) return;
     const aspect = width / height;
-    const visibleHeight = Math.max(332, 266 / aspect);
+    const visibleHeight = Math.max(320, 252 / aspect);
     camera.aspect = aspect;
     camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(visibleHeight / (2 * distance)));
     camera.updateProjectionMatrix();

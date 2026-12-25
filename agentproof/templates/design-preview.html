@@ -35,7 +35,7 @@
         <tbody>{% for item in invoices %}
           <tr data-source="{{ item.source }}"{% if loop.first %} class="selected"{% endif %}>
             <td><button class="inspect" type="button" data-inspect="{{ item.source }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">
-              <img src="{{ url_for('static', path='vendor/file-text.svg') }}" alt=""><span>{{ item.supplier }}<small>{{ item.invoice_number }}</small></span>
+              <span>{{ item.supplier }}<small>{{ item.invoice_number }}</small></span>
             </button></td>
             <td class="order">{{ item.po_number }}</td>
             <td class="money">—</td>
@@ -69,7 +69,7 @@
     <div class="results">
       <section class="verification-note" aria-labelledby="check-title">
         <div class="section-title">
-          <h2 id="check-title"><img src="{{ url_for('static', path='vendor/scan-search.svg') }}" alt="">Independent check</h2>
+          <h2 id="check-title">Independent check</h2>
           <p id="run-status" class="run-status" role="status">Ready to run</p>
         </div>
         <ul id="check-findings" class="check-findings" aria-live="polite" hidden></ul>

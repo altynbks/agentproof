@@ -12,9 +12,9 @@ Use a queue beside its source and actions, as in [Ramp accounts payable](https:/
 
 ## Visual system
 
-Use Geist Sans at 32px/550 for the page, 20px/600 for sections, 15px for body and invoice amounts, and 13px for secondary labels. Supplier names use 500. Use Geist Mono for invoice and PO identifiers and tabular Geist Sans for money. Both typefaces are served locally.
+Use Geist Sans at 32px/500 for the page, 20px/600 for sections, 15px/400 for body and invoice amounts, and 13px/400 for secondary labels. Supplier names use 15px/600. Use Geist Mono for invoice and PO identifiers and right-aligned tabular Geist Sans for money. Both typefaces are served locally.
 
-Cool gray `#F2F3F5` frames white `#FFFFFF` surfaces with text `#17212B`, secondary text `#526170` and rules `#DCE1E6`. Use blue `#2459D3` for the primary action and focus, green `#246344` for verification and red `#A52D29` for discrepancies. Selection uses a pale blue row with a leading rule. Use simple text states and reserve dividers for data and changes of context.
+Cool gray `#F2F3F5` frames white `#FFFFFF` surfaces with text `#17212B`, secondary text `#526170` and rules `#DCE1E6`. Use blue `#2459D3` for the primary action and focus, green `#246344` for verification and red `#A52D29` for discrepancies. Selection uses a full-width pale blue tint. Fine row rules guide scanning and a neutral surface anchors the independent result.
 
 ## Register and evidence
 
@@ -24,4 +24,4 @@ Independent check follows the register and shows the actual verification state. 
 
 ## Source PDF
 
-PDF.js draws the selected page onto the upper sheet. A fixed, long-lens perspective keeps the page nearly face-on and exposes offset paper edges and a thin graphite backing. Soft contact shadows anchor the stack to the slate well. The scene renders on mount, resize and document changes. The flat PDF is available through an adjacent link and is used as the embedded preview when WebGL is unavailable.
+PDF.js draws the selected page onto the upper sheet. A fixed near-overhead view gives the PDF most of the slate well and exposes the offset edges of the thin stack. Soft directional light defines the sheets, and a close contact shadow anchors them to the surface. The scene renders on mount, resize and document changes. The flat PDF is available through an adjacent link and is used as the embedded preview when WebGL is unavailable.
