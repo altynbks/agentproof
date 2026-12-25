@@ -1,25 +1,19 @@
 # AgentProof Accounting desk
 
-The Accounting desk is an operational workspace for reviewing supplier invoices. The queue, field comparison and source PDF stay visible together on desktop.
+The Accounting desk keeps the invoice queue, selected comparison and source PDF visible together.
 
 ## Layout
 
-- The batch summary separates the batch status from invoice counts. Show an amount difference only when both values exist.
-- The independently scrolling queue places cases needing review first. Selecting a case updates the comparison and PDF.
-- The comparison uses Field, PDF, Register and PO columns. Only amounts that differ from the PDF receive error emphasis.
-- A correctable draft offers a confirmation with the old and new values. Manual review leaves the batch unconfirmed. Action history and the agent report are collapsed by default.
-- Demo fault settings live in a labeled disclosure. Table view remains available. Narrow screens stack the regions.
+- Desktop uses a shared 12px rounded frame with 300px, flexible and 440px columns. The frame fills the space below the header and title row. Each region can scroll independently.
+- Use 32px page margins and 20–24px column padding. Buttons are 44px high with 8px corners.
+- Show batch status beside the page title. The queue places exceptions first and displays each invoice's amount and status.
+- The selected case shows the supplier, invoice number and PO from the source. Show the amount difference and correction action only when applicable.
+- Compare PDF, Register and PO. Hide the supplier row only when all three values match. Highlight a reliably located PDF total when the register amount differs.
+- Keep action history, first check, agent report and demo settings collapsed. Preserve table view and stack regions on smaller screens.
 
 ## Visual system
 
-- Navy `#142B40` header, white surfaces, `#F4F5F7` background, `#17212B` text and `#2459D3` primary actions.
-- Locally served Geist Sans at 32px/600 for the title, 18px/600 for section headings and 15px for body text. Geist Mono and tabular numerals for identifiers and right-aligned amounts.
-- Use 8, 12, 16 and 24px spacing, thin `#D9E0E8` borders and 6–8px corners.
-- Verified uses green `#176344`, Needs review uses amber `#805009`, and blocked or missing states use red `#A0292E`. In review uses blue. Unconfirmed describes the batch.
-- Preserve visible keyboard focus and reduced-motion support. Avoid decorative effects and nested cards.
-
-## Reference patterns
-
-- [Ramp](https://support.ramp.com/purchases-orders-in-ramp/) for the purchase-order matching workflow.
-- [Stripe](https://docs.stripe.com/dashboard/search) for scannable columns.
-- [Linear](https://linear.app/docs/display-options) for compact lists and status properties.
+- IBM Plex Sans 400, 600 and 700, served locally. Use tabular numerals throughout.
+- Page title 24px, supplier 20px, section headings 16px, body 14px and labels at least 13px. Difference amounts use 28px.
+- Retain the project navy, neutral surfaces, blue primary actions, green verified states, amber review states and red discrepancies.
+- Maintain visible keyboard focus and reduced-motion support.

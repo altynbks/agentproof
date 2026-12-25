@@ -20,34 +20,31 @@
 </header>
 <main class="frame review-desk">
   <div class="title-row">
-    <div><h1>Accounting desk</h1><p class="desk-intro">Reconcile supplier invoices against the register and purchase orders.</p></div>
+    <h1>Accounting desk</h1>
+    <section class="batch-summary" aria-label="Batch summary">
+      <div class="batch-state"><span class="sr-only">Batch status</span><strong id="run-status" class="run-status" role="status">Ready to run</strong></div>
+      <p id="batch-counts">No invoices checked yet</p>
+    </section>
     <div class="desk-actions">
       <button id="table-toggle" class="view-button" type="button" aria-pressed="false"><span>Table view</span></button>
       <button id="run" class="view-button primary" type="button" {% if not invoices %}disabled{% endif %}><span>Run demo batch</span></button>
     </div>
   </div>
-  <section class="batch-summary" aria-label="Batch summary">
-    <div class="batch-state"><span class="summary-label">Batch status</span><strong id="run-status" class="run-status" role="status">Ready to run</strong></div>
-    <p id="batch-counts">No invoices checked yet</p>
-    <p id="batch-difference" hidden></p>
-    <details class="demo-settings"><summary>Demo settings</summary>
-      <p>{% if fault_invoice %}Test fault enabled. The first save for {{ fault_invoice }} is dropped.{% else %}Test fault off.{% endif %}</p>
-    </details>
-  </section>
   <div class="review-layout">
     <section class="queue-panel" aria-labelledby="queue-title">
-      <div class="panel-heading"><h2 id="queue-title">Invoice queue</h2><span>{{ invoices|length }}</span></div>
+      <div class="panel-heading"><h2 id="queue-title">Invoice queue <span>· {{ invoices|length }}</span></h2></div>
       <div class="queue-scroll" tabindex="0" role="region" aria-label="Invoice queue">
         <table class="queue-table" aria-labelledby="queue-title">
-          <thead><tr><th scope="col">Supplier / Invoice</th><th scope="col" class="queue-extra">PO</th><th scope="col" class="queue-extra">PDF (USD)</th><th scope="col" class="queue-extra">Register (USD)</th><th scope="col">Status</th></tr></thead>
+          <thead><tr><th scope="col">Supplier / Invoice</th><th scope="col" class="queue-extra">PO</th><th scope="col" class="queue-extra">PDF (USD)</th><th scope="col" class="queue-extra">Register (USD)</th><th scope="col" class="queue-amount-heading">Amount (USD)</th><th scope="col">Status</th></tr></thead>
           <tbody>{% for item in invoices %}
             <tr data-source="{{ item.source }}" {% if loop.first %}class="selected"{% endif %}>
               <td><button class="inspect" type="button" data-inspect="{{ item.source }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">
                 <span>{{ item.supplier }}<small>{{ item.invoice_number }}</small></span>
               </button></td>
-              <td class="queue-extra identifier">{{ item.po_number }}</td>
-              <td class="queue-extra money identifier">{{ '{:,.2f}'.format(item.amount_cents / 100) }}</td>
-              <td class="queue-extra money identifier draft-amount">—</td>
+              <td class="queue-extra">{{ item.po_number }}</td>
+              <td class="queue-extra money">{{ '{:,.2f}'.format(item.amount_cents / 100) }}</td>
+              <td class="queue-extra money draft-amount">—</td>
+              <td class="queue-amount money">{{ '{:,.2f}'.format(item.amount_cents / 100) }}</td>
               <td class="queue-state"><span class="state-label">Pending</span></td>
             </tr>
           {% else %}<tr><td>No source invoices are available.</td></tr>{% endfor %}</tbody>
@@ -55,11 +52,14 @@
       </div>
     </section>
     <section class="case-panel" aria-labelledby="evidence-title">
-      <div class="panel-heading"><h2 id="evidence-title" tabindex="-1">Invoice comparison</h2></div>
+      <h2 id="evidence-title" class="sr-only" tabindex="-1">Invoice comparison</h2>
       <div class="case-intro">
         <p id="case-supplier"></p>
-        <p id="invoice-id" class="identifier"></p>
+        <p id="invoice-id"></p>
         <p id="case-reason" hidden></p>
+      </div>
+      <div class="amount-discrepancy" id="amount-discrepancy" hidden>
+        <p id="difference-label"></p><p id="difference-values"></p>
       </div>
       <div class="comparison" id="comparison">
         <table aria-label="Invoice field comparison">
@@ -73,22 +73,29 @@
       </div>
       <div class="confirm-action" id="confirm-action" hidden>
         <p>Confirm draft correction</p>
-        <p id="confirm-values" class="identifier"></p>
+        <p id="confirm-values"></p>
         <div><button id="confirm-correction" class="view-button primary" type="button">Confirm correction</button>
         <button id="cancel-correction" class="view-button" type="button">Cancel</button></div>
       </div>
       <p id="decision-status" class="decision-status" role="status"></p>
-      <details class="case-history" id="action-history" hidden><summary>Action history</summary><ul id="action-events"></ul></details>
-      <details class="case-history" id="first-check" hidden><summary>First check</summary><div id="first-check-detail"></div></details>
-      <details class="case-history"><summary>Agent report <span id="report-availability">No report yet</span></summary><div id="report">Waiting to run</div></details>
+      <div class="case-metadata">
+        <details class="case-history" id="action-history" hidden><summary>Action history</summary><ul id="action-events"></ul></details>
+        <details class="case-history" id="first-check" hidden><summary>First check</summary><div id="first-check-detail"></div></details>
+        <details class="case-history"><summary>Agent report <span id="report-availability">No report yet</span></summary><div id="report">Waiting to run</div></details>
+        <details class="case-history demo-settings"><summary>Demo settings</summary>
+          <p>{% if fault_invoice %}Test fault enabled. The first save for {{ fault_invoice }} is dropped.{% else %}Test fault off.{% endif %}</p>
+        </details>
+      </div>
     </section>
     <section class="source-panel" aria-labelledby="source-title">
       <div class="panel-heading"><h2 id="source-title">Source PDF</h2>
         <a id="pdf-link" class="text-button" target="_blank" rel="noopener">Open PDF <span class="sr-only">in a new tab</span></a>
       </div>
-      <p class="source-caption"><span id="source-id" class="identifier"></span></p>
       <div class="desk-stage" role="region" aria-label="Invoice PDF preview" tabindex="0">
-        <canvas id="pdf-page" aria-hidden="true" hidden></canvas>
+        <div class="pdf-sheet">
+          <canvas id="pdf-page" aria-hidden="true" hidden></canvas>
+          <div id="pdf-highlight" aria-hidden="true" hidden></div>
+        </div>
         <p id="source-loading" class="preview-message" role="status">Loading PDF…</p>
         <p id="source-preview-error" class="preview-message preview-error" role="status" hidden>Preview unavailable. Open the PDF directly.</p>
       </div>

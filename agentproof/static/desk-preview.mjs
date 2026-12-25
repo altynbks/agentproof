@@ -4,8 +4,8 @@ const $ = (selector) => document.querySelector(selector);
 const invoices = new Map(JSON.parse($("#desk-invoices").textContent).map((item) => [item.source, item]));
 const rows = new Map([...document.querySelectorAll("[data-source]")].map((row) => [row.dataset.source, row]));
 const checks = new Map();
-const fields = ["supplier", "invoice_number", "amount_cents", "po_number"];
-const fieldLabels = ["Supplier", "Invoice", "Amount (USD)", "Purchase order"];
+const fields = ["amount_cents", "po_number", "invoice_number", "supplier"];
+const fieldLabels = ["Amount (USD)", "Purchase order", "Invoice", "Supplier"];
 const labels = {
   passed: "Verified", missing: "Missing draft", review: "Needs review", in_review: "In review",
   blocked: "Blocked", approved: "Approved", rejected: "Rejected",
@@ -14,7 +14,8 @@ const money = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximum
 const amount = (cents) => cents == null ? "—" : money.format(cents / 100);
 const display = (field, value) => value == null ? "—" : field === "amount_cents" ? amount(value) : String(value);
 const canvas = $("#pdf-page");
-const stage = canvas.parentElement;
+const stage = canvas.closest(".desk-stage");
+const highlight = $("#pdf-highlight");
 const pdfs = new Map();
 let selected = invoices.keys().next().value;
 let completed;
@@ -34,7 +35,22 @@ async function drawPdf(url) {
     image.width = viewport.width;
     image.height = viewport.height;
     await page.render({ canvasContext: image.getContext("2d"), viewport }).promise;
-    return image;
+    const text = await page.getTextContent().catch(() => ({ items: [] }));
+    const totals = text.items.filter((item) => /^Total due:\s*USD\s+[\d,]+\.\d{2}$/.test(item.str ?? ""));
+    let total;
+    if (totals.length === 1 && totals[0].transform[1] === 0) {
+      const item = totals[0];
+      const [x, baseline] = viewport.convertToViewportPoint(item.transform[4], item.transform[5]);
+      const height = Math.hypot(item.transform[2], item.transform[3]) * viewport.scale;
+      const bandHeight = Math.max(height + 12, image.height * .065);
+      total = {
+        text: item.str,
+        top: Math.max(0, (baseline - height / 2 - bandHeight / 2) / image.height * 100),
+        height: bandHeight / image.height * 100,
+        left: Math.max(0, (x - 8) / image.width * 100),
+      };
+    }
+    return { image, total };
   } finally {
     await task.destroy();
   }
@@ -47,17 +63,19 @@ async function preview(source) {
   $("#pdf-link").setAttribute("aria-label", "Open PDF for " + invoices.get(source).invoice_number + " in a new tab");
   canvas.dataset.source = source;
   canvas.hidden = true;
+  highlight.hidden = true;
   $("#source-loading").hidden = false;
   $("#source-preview-error").hidden = true;
   stage.scrollTop = 0;
   if (!pdfs.has(source)) pdfs.set(source, drawPdf(url));
   try {
-    const image = await pdfs.get(source);
+    const { image, total } = await pdfs.get(source);
     if (canvas.dataset.source !== source) return;
     canvas.width = image.width;
     canvas.height = image.height;
     canvas.getContext("2d").drawImage(image, 0, 0);
     canvas.hidden = false;
+    updateHighlight(total);
   } catch {
     pdfs.delete(source);
     if (canvas.dataset.source !== source) return;
@@ -66,6 +84,29 @@ async function preview(source) {
   } finally {
     if (canvas.dataset.source === source || !canvas.dataset.source) $("#source-loading").hidden = true;
   }
+}
+
+function updateHighlight(total) {
+  highlight.hidden = true;
+  const check = checks.get(selected);
+  const invoice = invoices.get(selected);
+  if (!total || !invoice || check?.register?.amount_cents == null
+      || check.register.amount_cents === invoice.amount_cents
+      || total.text !== "Total due: USD " + amount(invoice.amount_cents)) return;
+  highlight.style.top = total.top + "%";
+  highlight.style.height = total.height + "%";
+  highlight.style.left = total.left + "%";
+  highlight.style.right = total.left + "%";
+  highlight.hidden = false;
+}
+
+function refreshHighlight() {
+  const source = selected;
+  highlight.hidden = true;
+  if (!source || canvas.hidden || canvas.dataset.source !== source || !pdfs.has(source)) return;
+  pdfs.get(source).then(({ total }) => {
+    if (selected === source && canvas.dataset.source === source) updateHighlight(total);
+  }).catch(() => {});
 }
 
 function closeConfirmation() {
@@ -82,7 +123,6 @@ function selectInvoice(source, focus = false) {
     row.classList.toggle("selected", name === source);
     row.querySelector(".inspect").setAttribute("aria-pressed", String(name === source));
   }
-  $("#source-id").textContent = invoices.get(source).invoice_number;
   preview(source);
   renderCase();
   if (focus) rows.get(source).querySelector(".inspect").focus();
@@ -105,11 +145,25 @@ function renderCase() {
   }
   const check = checks.get(selected);
   $("#case-supplier").textContent = invoice.supplier;
-  $("#invoice-id").textContent = invoice.invoice_number;
+  $("#invoice-id").textContent = invoice.invoice_number + " · " + invoice.po_number;
+  const differingSource = ["register", "order"].find((source) =>
+    check?.[source]?.amount_cents != null && check[source].amount_cents !== invoice.amount_cents);
+  const differingAmount = differingSource ? check[differingSource].amount_cents : null;
+  $("#amount-discrepancy").hidden = !differingSource;
+  if (differingSource) {
+    const sourceName = differingSource === "register" ? "Register" : "PO";
+    const direction = differingAmount > invoice.amount_cents ? "higher" : "lower";
+    $("#difference-label").textContent = sourceName + " is USD " + amount(Math.abs(differingAmount - invoice.amount_cents))
+      + " " + direction + " than the PDF";
+    $("#difference-values").textContent = amount(differingAmount) + " → " + amount(invoice.amount_cents);
+  }
+  refreshHighlight();
   const reason = $("#case-reason");
-  reason.hidden = !check || !["review", "in_review", "blocked"].includes(check.state);
+  const otherIssues = (check?.issues ?? []).filter((issue) => issue.field !== "amount_cents" || !differingSource);
+  reason.hidden = !check || !["review", "in_review", "blocked"].includes(check.state)
+    || Boolean(differingSource && !otherIssues.length && check.state !== "in_review");
   reason.textContent = check?.state === "in_review" ? "In review · Awaiting a manual decision"
-    : (check?.issues ?? []).map((issue) => ({
+    : otherIssues.map((issue) => ({
       amount_cents: "Amount differs from the PDF", supplier: "Supplier differs from the PDF",
       invoice_number: "Invoice number differs from the PDF", po_number: "Purchase order differs from the PDF",
       order: "Purchase order not found", duplicate: "Duplicate invoice", PDF: "Source PDF unavailable",
@@ -119,6 +173,8 @@ function renderCase() {
   const body = $("#fields");
   body.replaceChildren();
   fields.forEach((field, index) => {
+    if (field === "supplier" && check?.register?.supplier === invoice.supplier
+        && check?.order?.supplier === invoice.supplier) return;
     const row = body.insertRow();
     const heading = document.createElement("th");
     heading.scope = "row";
@@ -136,6 +192,8 @@ function renderCase() {
   const actionable = check && ["review", "in_review", "blocked"].includes(check.state);
   $("#case-actions").hidden = !actionable;
   $("#correct-draft").hidden = !canCorrect(check);
+  $("#correct-draft").textContent = differingSource === "register"
+    ? "Correct to " + amount(invoice.amount_cents) : "Correct draft from PDF";
   $("#send-review").hidden = check?.state === "in_review";
   $("#correct-draft").disabled = $("#send-review").disabled = busy || !completed?.run;
   const history = check?.history ?? [];
@@ -178,14 +236,6 @@ function updateSummary(result) {
     }
   }
   $("#batch-counts").textContent = counts.join(" · ");
-  const differences = docs.map((item) => {
-    const source = invoices.get(item.source_file);
-    const actual = item.register?.amount_cents;
-    return source && actual != null ? Math.abs(actual - source.amount_cents) : 0;
-  }).filter(Boolean);
-  $("#batch-difference").hidden = !differences.length;
-  $("#batch-difference").textContent = (differences.length > 1 ? "Largest difference" : "Difference")
-    + " USD " + amount(Math.max(...differences));
 }
 
 function applyCheck(result, keepSelection = false) {
@@ -199,10 +249,10 @@ function applyCheck(result, keepSelection = false) {
     row.dataset.status = item.state;
     row.querySelector(".state-label").textContent = labels[item.state] ?? item.state;
     row.querySelector(".draft-amount").textContent = amount(item.register?.amount_cents);
+    row.querySelector(".queue-amount").textContent = amount(item.register?.amount_cents ?? invoices.get(item.source_file)?.amount_cents);
   }
   if (result.error && !result.documents.length) {
     $("#batch-counts").textContent = "Register check unavailable";
-    $("#batch-difference").hidden = true;
   } else {
     updateSummary(result);
   }
@@ -312,7 +362,6 @@ $("#run").addEventListener("click", async () => {
   checks.clear();
   completed = firstCheck = null;
   $("#first-check").hidden = true;
-  $("#batch-difference").hidden = true;
   $("#batch-counts").textContent = "Checking invoices";
   $("#decision-status").textContent = "";
   closeConfirmation();
@@ -320,6 +369,7 @@ $("#run").addEventListener("click", async () => {
     delete row.dataset.status;
     row.querySelector(".state-label").textContent = "Pending";
     row.querySelector(".draft-amount").textContent = "—";
+    row.querySelector(".queue-amount").textContent = amount(invoices.get(row.dataset.source)?.amount_cents);
   }
   renderCase();
   setStatus("Processing invoices");
