@@ -1,6 +1,12 @@
 # Accounting desk visual checks
 
-The [desk captures](desk/) show the ready, missing-draft and verified states at
+The current static workspace is captured before a batch starts at
+[1920×1080](desk/industrial-1920x1080.png) and [1366×768](desk/industrial-1366x768.png).
+The PDF is the first page of the Northline Paper Co. demo invoice.
+
+## Earlier workspace
+
+The earlier [desk captures](desk/) show the ready, missing-draft and verified states at
 1920×1080 and 1366×768. The live captures used the configured Groq provider,
 the real demo PDFs and the SQLite verifier. The [capture report](desk/capture-report.json)
 records the final status and browser errors.
@@ -32,7 +38,7 @@ With the site-check skill installed at its default location, run
 
 ~~~powershell
 var\site-check-venv\Scripts\python scripts/run_site_check.py http://127.0.0.1:8000/design-preview --out var/site-check-results --widths 1920,1366,768,390 --browser both --ready "document.querySelector('#pdf-page')?.width === 612 && !document.querySelector('#pdf-page').classList.contains('preview-loading')"
-var\site-check-venv\Scripts\python scripts/capture_desk.py --url http://127.0.0.1:8000/design-preview --out var/desk-captures --live
+var\site-check-venv\Scripts\python scripts/capture_desk.py --url http://127.0.0.1:8000/design-preview --out var/desk-captures
 ~~~
 
 Use `--skill-script` to point to a different installation of site-check.
