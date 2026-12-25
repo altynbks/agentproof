@@ -6,113 +6,93 @@
   <title>Accounting desk · AgentProof</title>
   <link rel="icon" href="{{ url_for('static', path='vendor/scan-search.svg') }}">
   <link rel="stylesheet" href="{{ url_for('static', path='desk.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', path='desk-review.css') }}">
 </head>
 <body>
 <header class="topbar">
   <nav class="frame" aria-label="Workspace">
-    <a class="brand" href="{{ url_for('design_preview') }}">
-      <span class="mark"><img src="{{ url_for('static', path='vendor/scan-search.svg') }}" alt=""></span>AgentProof
-    </a>
+    <a class="brand" href="{{ url_for('design_preview') }}">AgentProof</a>
     <div class="nav-links">
       <a class="nav-link" href="{{ url_for('design_preview') }}" aria-current="page">Accounting desk</a>
       <a class="nav-link" href="{{ url_for('home') }}">Invoice batches</a>
     </div>
   </nav>
 </header>
-<main class="frame">
+<main class="frame review-desk">
   <div class="title-row">
     <div><h1>Accounting desk</h1><p class="desk-intro">Reconcile supplier invoices against the register and purchase orders.</p></div>
     <div class="desk-actions">
-      <button id="table-toggle" class="view-button" type="button" aria-pressed="false"><img src="{{ url_for('static', path='vendor/table-2.svg') }}" alt=""><span>Table view</span></button>
-      <button id="run" class="view-button primary" type="button" {% if not invoices %}disabled{% endif %}><img src="{{ url_for('static', path='vendor/play.svg') }}" alt=""><span>Run demo batch</span></button>
+      <button id="table-toggle" class="view-button" type="button" aria-pressed="false"><span>Table view</span></button>
+      <button id="run" class="view-button primary" type="button" {% if not invoices %}disabled{% endif %}><span>Run demo batch</span></button>
     </div>
   </div>
-  <div class="desk">
-    <section class="ledger" aria-labelledby="register-title">
-      <div class="section-title">
-        <h2 id="register-title">Invoice register</h2>
-        <span>{{ invoices|length }} {{ 'invoice' if invoices|length == 1 else 'invoices' }}</span>
-      </div>
-      <table class="register" aria-labelledby="register-title">
-        <thead><tr>
-          <th scope="col">Supplier / Invoice</th>
-          <th scope="col" class="order">Purchase order</th>
-          <th scope="col" class="money source-amount">PDF (USD)</th>
-          <th scope="col" class="money draft-amount">Draft (USD)</th>
-          <th scope="col" class="state">Check status</th>
-        </tr></thead>
-        <tbody>{% for item in invoices %}
-          <tr data-source="{{ item.source }}"{% if loop.first %} class="selected"{% endif %}>
-            <td><button class="inspect" type="button" data-inspect="{{ item.source }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">
-              <span>{{ item.supplier }}<small>{{ item.invoice_number }}</small></span>
-            </button></td>
-            <td class="order identifier">{{ item.po_number }}</td>
-            <td class="money source-amount identifier">{{ '{:,.2f}'.format(item.amount_cents / 100) }}</td>
-            <td class="money draft-amount identifier">—</td>
-            <td class="state"><span class="state-label">Pending</span></td>
-          </tr>
-        {% else %}
-          <tr><td colspan="5">No source invoices are available.</td></tr>
-        {% endfor %}</tbody>
-      </table>
-    </section>
-    <section class="source" id="source-panel" aria-labelledby="source-title">
-      <div class="source-content">
-        <div class="section-title">
-          <h2 id="source-title">Source PDF</h2>
-          <a id="pdf-link" class="text-button" {% if invoices %}href="{{ url_for('static', path='demo/' ~ invoices[0].source) }}"{% else %}hidden{% endif %} target="_blank" rel="noopener">Open PDF <span class="sr-only">in a new tab</span><img class="outbound" src="{{ url_for('static', path='vendor/arrow-right.svg') }}" alt=""></a>
-        </div>
-        <div class="paper-caption" {% if not invoices %}hidden{% endif %}>
-          <div class="source-picker"><label class="sr-only" for="source-select">Source invoice</label>
-            <select id="source-select">{% for item in invoices %}<option value="{{ item.source }}">{{ item.supplier }}</option>{% endfor %}</select>
-            <span id="source-id" class="identifier">{{ invoices[0].invoice_number if invoices else '' }}</span>
-          </div>
-          <button id="source-evidence" type="button" class="text-button" aria-controls="comparison" aria-expanded="false">Compare fields</button>
-        </div>
-        <div class="desk-stage" role="region" aria-label="Invoice PDF preview" tabindex="0" {% if not invoices %}hidden{% endif %}>
-          <canvas id="pdf-page" aria-hidden="true" hidden></canvas>
-          {% if invoices %}<p id="source-loading" class="preview-message" role="status">Loading PDF…</p>{% endif %}
-          <p id="source-preview-error" class="preview-message preview-error" role="status" hidden>Preview unavailable. Open the PDF directly.</p>
-        </div>
-        {% if not invoices %}<p class="preview-error">No PDF selected.</p>{% endif %}
+  <section class="batch-summary" aria-label="Batch summary">
+    <div class="batch-state"><span class="summary-label">Batch status</span><strong id="run-status" class="run-status" role="status">Ready to run</strong></div>
+    <p id="batch-counts">No invoices checked yet</p>
+    <p id="batch-difference" hidden></p>
+    <details class="demo-settings"><summary>Demo settings</summary>
+      <p>{% if fault_invoice %}Test fault enabled. The first save for {{ fault_invoice }} is dropped.{% else %}Test fault off.{% endif %}</p>
+    </details>
+  </section>
+  <div class="review-layout">
+    <section class="queue-panel" aria-labelledby="queue-title">
+      <div class="panel-heading"><h2 id="queue-title">Invoice queue</h2><span>{{ invoices|length }}</span></div>
+      <div class="queue-scroll" tabindex="0" role="region" aria-label="Invoice queue">
+        <table class="queue-table" aria-labelledby="queue-title">
+          <thead><tr><th scope="col">Supplier / Invoice</th><th scope="col" class="queue-extra">PO</th><th scope="col" class="queue-extra">PDF (USD)</th><th scope="col" class="queue-extra">Register (USD)</th><th scope="col">Status</th></tr></thead>
+          <tbody>{% for item in invoices %}
+            <tr data-source="{{ item.source }}" {% if loop.first %}class="selected"{% endif %}>
+              <td><button class="inspect" type="button" data-inspect="{{ item.source }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">
+                <span>{{ item.supplier }}<small>{{ item.invoice_number }}</small></span>
+              </button></td>
+              <td class="queue-extra identifier">{{ item.po_number }}</td>
+              <td class="queue-extra money identifier">{{ '{:,.2f}'.format(item.amount_cents / 100) }}</td>
+              <td class="queue-extra money identifier draft-amount">—</td>
+              <td class="queue-state"><span class="state-label">Pending</span></td>
+            </tr>
+          {% else %}<tr><td>No source invoices are available.</td></tr>{% endfor %}</tbody>
+        </table>
       </div>
     </section>
-    <div class="results">
-      <section class="verification-note" aria-labelledby="check-title">
-        <div class="section-title check-heading">
-          <h2 id="check-title"><img src="{{ url_for('static', path='vendor/scan-search.svg') }}" alt="">Independent check</h2>
-          <p id="run-status" class="run-status" role="status">Ready to run</p>
-        </div>
-        <ul id="check-findings" class="check-findings" aria-live="polite" hidden></ul>
-        <div id="first-check" class="first-check" hidden></div>
-        <p class="fault-note">
-          {% if fault_invoice %}<img src="{{ url_for('static', path='vendor/triangle-alert.svg') }}" alt=""><span><strong>Test fault enabled.</strong> The first save for <span class="identifier">{{ fault_invoice }}</span> is dropped.</span>
-          {% else %}<span>Test fault off.</span>{% endif %}
-        </p>
-      </section>
-      <details class="agent-note">
-        <summary><span>Agent report</span><span id="report-availability">No report yet</span></summary>
-        <div id="report">Waiting to run</div>
-      </details>
-      <div id="comparison" class="comparison" hidden>
-        <div class="section-title">
-          <h2 id="evidence-title" tabindex="-1">Invoice evidence</h2><span id="invoice-id" class="identifier"></span>
-          <button id="close-evidence" class="text-button" type="button">Close</button>
-        </div>
-        <div class="evidence">
-          <table aria-label="Invoice field comparison">
-            <thead><tr><th scope="col">Field</th><th scope="col">Source PDF</th><th scope="col">Register</th><th scope="col">Purchase order</th></tr></thead>
-            <tbody id="fields"></tbody>
-          </table>
-        </div>
-        <div id="review-actions" class="review-actions" hidden>
-          <p id="review-reason"></p>
-          <button class="view-button" type="button" data-action="approved">Approve</button>
-          <button class="view-button" type="button" data-action="rejected">Reject</button>
-        </div>
-        <p id="decision-status" class="decision-status" role="status"></p>
+    <section class="case-panel" aria-labelledby="evidence-title">
+      <div class="panel-heading"><h2 id="evidence-title" tabindex="-1">Invoice comparison</h2></div>
+      <div class="case-intro">
+        <p id="case-supplier"></p>
+        <p id="invoice-id" class="identifier"></p>
+        <p id="case-reason" hidden></p>
       </div>
-    </div>
+      <div class="comparison" id="comparison">
+        <table aria-label="Invoice field comparison">
+          <thead><tr><th scope="col">Field</th><th scope="col">PDF</th><th scope="col">Register</th><th scope="col">PO</th></tr></thead>
+          <tbody id="fields"></tbody>
+        </table>
+      </div>
+      <div class="case-actions" id="case-actions" hidden>
+        <button id="correct-draft" class="view-button primary" type="button">Correct draft from PDF</button>
+        <button id="send-review" class="view-button" type="button">Send to manual review</button>
+      </div>
+      <div class="confirm-action" id="confirm-action" hidden>
+        <p>Confirm draft correction</p>
+        <p id="confirm-values" class="identifier"></p>
+        <div><button id="confirm-correction" class="view-button primary" type="button">Confirm correction</button>
+        <button id="cancel-correction" class="view-button" type="button">Cancel</button></div>
+      </div>
+      <p id="decision-status" class="decision-status" role="status"></p>
+      <details class="case-history" id="action-history" hidden><summary>Action history</summary><ul id="action-events"></ul></details>
+      <details class="case-history" id="first-check" hidden><summary>First check</summary><div id="first-check-detail"></div></details>
+      <details class="case-history"><summary>Agent report <span id="report-availability">No report yet</span></summary><div id="report">Waiting to run</div></details>
+    </section>
+    <section class="source-panel" aria-labelledby="source-title">
+      <div class="panel-heading"><h2 id="source-title">Source PDF</h2>
+        <a id="pdf-link" class="text-button" target="_blank" rel="noopener">Open PDF <span class="sr-only">in a new tab</span></a>
+      </div>
+      <p class="source-caption"><span id="source-id" class="identifier"></span></p>
+      <div class="desk-stage" role="region" aria-label="Invoice PDF preview" tabindex="0">
+        <canvas id="pdf-page" aria-hidden="true" hidden></canvas>
+        <p id="source-loading" class="preview-message" role="status">Loading PDF…</p>
+        <p id="source-preview-error" class="preview-message preview-error" role="status" hidden>Preview unavailable. Open the PDF directly.</p>
+      </div>
+    </section>
   </div>
 </main>
 <script id="desk-invoices" type="application/json">{{ invoices|tojson }}</script>

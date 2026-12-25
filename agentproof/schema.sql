@@ -72,3 +72,16 @@ CREATE TABLE IF NOT EXISTS review_receipts (
     PRIMARY KEY (batch_id, source_file, evidence),
     FOREIGN KEY (batch_id, source_file) REFERENCES register_entries(batch_id, source_file)
 ) STRICT;
+
+CREATE TABLE IF NOT EXISTS desk_actions (
+    batch_id INTEGER NOT NULL,
+    source_file TEXT NOT NULL,
+    action TEXT NOT NULL CHECK (action IN ('corrected', 'sent_to_review')),
+    evidence TEXT NOT NULL,
+    old_value TEXT NOT NULL,
+    new_value TEXT NOT NULL,
+    reason TEXT,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (batch_id, source_file, action, evidence),
+    FOREIGN KEY (batch_id, source_file) REFERENCES documents(batch_id, source_file)
+) STRICT;

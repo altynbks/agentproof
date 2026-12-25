@@ -103,7 +103,15 @@ def inspect_document(db, batch, name, expected, repeats, read_error):
     decision, at = tuple(receipt) if receipt else (None, None)
     db.execute("""UPDATE register_entries SET decision=?, decided_at=?
                   WHERE batch_id=? AND source_file=?""", (decision, at, *identity))
-    return dict(result, state="blocked" if read_error else decision or "review",
+    has_actions = db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='desk_actions'").fetchone()
+    sent = db.execute("""SELECT action FROM desk_actions WHERE batch_id=? AND source_file=?
+                         ORDER BY rowid DESC LIMIT 1""", identity).fetchone() if has_actions else None
+    state = "blocked" if read_error else decision or "review"
+    if decision == "approved" and issues:
+        state = "review"
+    if sent and sent[0] == "sent_to_review" and not decision:
+        state = "in_review"
+    return dict(result, state=state,
                 evidence=token, reason=reason, snapshot=evidence)
 
 
@@ -147,7 +155,10 @@ def verify(database, batch, directory, tracer=None, *, decision=None):
                 if decision:
                     name, action, token = decision
                     case = next((r for r in result["documents"] if r["source_file"] == name), None)
-                    if action not in ("approved", "rejected") or not case or case["state"] != "review" or case["evidence"] != token:
+                    if (action not in ("approved", "rejected") or not case
+                            or case["state"] not in ("review", "in_review")
+                            or case["evidence"] != token
+                            or (action == "approved" and case["issues"])):
                         result["error"] = "Review changed or already decided. Reload the case."
                     else:
                         db.execute("""INSERT INTO review_receipts(batch_id,source_file,evidence,decision)

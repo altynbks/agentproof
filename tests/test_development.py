@@ -96,11 +96,11 @@ def test_04_wrong_amount_approve(batch):
     assert page.status_code == 200 and "Approve" in page.text and "Reject" in page.text
     endpoint = f"/batches/1/review/{FILE}/approved"
     token = {"evidence": case(final)["evidence"]}
-    assert client.post(endpoint, params=token).status_code == 200
+    assert client.post(endpoint, params=token).status_code == 409
     assert client.post(endpoint, params=token).status_code == 409
     assert db.execute("SELECT amount_cents,decision,disposition FROM register_entries WHERE source_file=?",
-                      (FILE,)).fetchone() == (9240, "approved", "review")
-    assert verify(database, 1, directory)["status"] == "confirmed"
+                      (FILE,)).fetchone() == (9240, None, "review")
+    assert verify(database, 1, directory)["status"] == "unconfirmed"
     db.execute("UPDATE register_entries SET amount_cents=1 WHERE source_file=?", (FILE,))
     db.commit()
     assert case(verify(database, 1, directory))["state"] == "review"

@@ -1,42 +1,25 @@
 # AgentProof Accounting desk
 
-The Accounting desk is an operational workspace for reconciling supplier
-invoices. It starts with the invoice register and keeps the selected source
-PDF in view while the accountant inspects a discrepancy or records a decision.
+The Accounting desk is an operational workspace for reviewing supplier invoices. The queue, field comparison and source PDF stay visible together on desktop.
+
+## Layout
+
+- The batch summary separates the batch status from invoice counts. Show an amount difference only when both values exist.
+- The independently scrolling queue places cases needing review first. Selecting a case updates the comparison and PDF.
+- The comparison uses Field, PDF, Register and PO columns. Only amounts that differ from the PDF receive error emphasis.
+- A correctable draft offers a confirmation with the old and new values. Manual review leaves the batch unconfirmed. Action history and the agent report are collapsed by default.
+- Demo fault settings live in a labeled disclosure. Table view remains available. Narrow screens stack the regions.
 
 ## Visual system
 
-- The navy `#142B40` header carries the white AgentProof wordmark and compact
-  workspace navigation. The white register and viewer sit on `#F4F5F7`.
-  Primary text is `#17212B` and the primary action is `#2459D3`.
-- Set the page title in Geist Sans at 32px/600 and body copy at 15px/400.
-  Use Geist Mono for invoice IDs, purchase order numbers and monetary values.
-  Both fonts are served locally.
-- The register takes three fifths of the desktop workspace. PDF and draft
-  amounts share a two-decimal USD format and align right. A pale blue row and
-  its invoice ID carry selection. Status labels use both text and semantic
-  color.
-- The source panel shows the actual PDF upright in a pale blue document well.
-  A thin edge and contact shadow give the page depth. The well scrolls on
-  smaller screens and the full PDF is available in a separate tab.
+- Navy `#142B40` header, white surfaces, `#F4F5F7` background, `#17212B` text and `#2459D3` primary actions.
+- Locally served Geist Sans at 32px/600 for the title, 18px/600 for section headings and 15px for body text. Geist Mono and tabular numerals for identifiers and right-aligned amounts.
+- Use 8, 12, 16 and 24px spacing, thin `#D9E0E8` borders and 6–8px corners.
+- Verified uses green `#176344`, Needs review uses amber `#805009`, and blocked or missing states use red `#A0292E`. In review uses blue. Unconfirmed describes the batch.
+- Preserve visible keyboard focus and reduced-motion support. Avoid decorative effects and nested cards.
 
-## Evidence
+## Reference patterns
 
-Independent check has its own blue surface below the register. Each finding
-names the invoice and supplier, then gives the field, expected value and
-actual value. Selecting the finding opens the matching PDF and field
-comparison. Approve and Reject are available alongside the evidence. The
-first missing-draft finding stays visible after a retry. The agent's account
-is available in the compact Agent report disclosure.
-
-At narrow widths, the register, PDF and check stack. The compact register
-shows the supplier, invoice ID, draft amount and status. Compare fields
-provides the source amount and purchase order. Table view expands the ledger
-and restores the preview when evidence opens. The workspace uses static
-layout and visible keyboard focus.
-
-## References
-
-- Keep invoice review beside the original document. [Ramp Bill Pay](https://ramp.com/accounts-payable)
-- Keep transaction details in a scannable, aligned register. [Mercury Transactions](https://mercury.com/blog/updated-transactions-page)
-- Distinguish body copy, control labels and numeric fields through type roles. [Geist typography](https://vercel.com/geist/typography)
+- [Ramp](https://support.ramp.com/purchases-orders-in-ramp/) for the purchase-order matching workflow.
+- [Stripe](https://docs.stripe.com/dashboard/search) for scannable columns.
+- [Linear](https://linear.app/docs/display-options) for compact lists and status properties.

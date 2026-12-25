@@ -21,6 +21,7 @@ from opentelemetry import trace
 from .bootstrap import ROOT, initialize
 from .agent import run_configured
 from .desk_events import listener
+from .desk_actions import act as desk_act, history as desk_history
 from .verification import connect, pdf_fields, verify
 
 
@@ -68,6 +69,7 @@ def create_app(database, directory, tracer=None, *, fault_override=None):
                                    (source["po_number"],)).fetchone()
                 item["register"] = dict(row) if row is not None else {}
                 item["order"] = dict(order) if order is not None else {}
+                item["history"] = desk_history(db, result["batch_id"], name)
 
     @app.get("/design-preview", response_class=HTMLResponse)
     def design_preview(request: Request):
@@ -137,6 +139,24 @@ def create_app(database, directory, tracer=None, *, fault_override=None):
         register = ROOT / "var" / "desk-runs" / run / "register.sqlite"
         result = verify(register, batch, demo, tracer, decision=(name, action, evidence))
         attach_evidence(register, result)
+        return result
+
+    @app.post("/design-preview/{run}/{batch}/{name}/actions/{action}")
+    def act_on_desk(request: Request, run: str, batch: int, name: str,
+                    action: Literal["corrected", "sent_to_review"], evidence: str):
+        check_origin(request)
+        if not run.isascii() or not run.replace("_", "").isalnum():
+            raise HTTPException(404, "Unknown demo run")
+        register = ROOT / "var" / "desk-runs" / run / "register.sqlite"
+        try:
+            result = desk_act(register, batch, demo, name, action, evidence)
+            for item in result["documents"]:
+                item.pop("snapshot", None)
+            attach_evidence(register, result)
+        except ValueError as exc:
+            raise HTTPException(409, str(exc)) from exc
+        except (sqlite3.Error, OSError) as exc:
+            raise HTTPException(503, "Register or source unavailable. Batch remains unconfirmed.") from exc
         return result
 
     def check_origin(request):

@@ -31,7 +31,7 @@ def test_desk_stream_and_evidence_first_review(tmp_path, monkeypatch):
     page = client.get("/design-preview")
     assert page.status_code == 200
     assert "Test fault enabled" in page.text and "CP-1076" in page.text
-    assert 'id="review-actions"' in page.text and 'aria-controls="comparison"' in page.text
+    assert 'id="case-actions"' in page.text and 'id="comparison"' in page.text
     assert client.post("/design-preview/run", headers={"Origin": "https://example.org"}).status_code == 403
 
     response = client.post("/design-preview/run")
@@ -47,8 +47,10 @@ def test_desk_stream_and_evidence_first_review(tmp_path, monkeypatch):
     assert done["kind"] == "done" and done["status"] == "unconfirmed"
     path = f"/design-preview/{done['run']}/{done['batch']}/{review['source_file']}/approved"
     result = client.post(path, params={"evidence": review["evidence"]}).json()
-    assert result["status"] == "confirmed"
+    assert result["status"] == "unconfirmed" and result.get("error")
     assert client.post(path, params={"evidence": review["evidence"]}).json().get("error")
+    path = path.removesuffix("approved") + "rejected"
+    assert client.post(path, params={"evidence": review["evidence"]}).json()["status"] == "confirmed"
     register = tmp_path / "var/desk-runs" / done["run"] / "register.sqlite"
     assert register.is_file()
     with closing(sqlite3.connect(register)) as db:
