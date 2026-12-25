@@ -39,7 +39,7 @@ function contactShadow(scene) {
   canvas.width = canvas.height = 128;
   const ctx = canvas.getContext("2d");
   ctx.filter = "blur(9px)";
-  ctx.fillStyle = "#29251f56";
+  ctx.fillStyle = "#070f18bb";
   ctx.beginPath();
   ctx.roundRect(20, 17, 88, 94, 12);
   ctx.fill();
@@ -54,7 +54,7 @@ function contactShadow(scene) {
 }
 
 function lightStudio(scene) {
-  const key = new THREE.DirectionalLight("#fff6eb", 2.1);
+  const key = new THREE.DirectionalLight("#fff7ef", 2.35);
   key.position.set(-285, 560, -195);
   key.castShadow = true;
   key.shadow.mapSize.set(1024, 1024);
@@ -64,11 +64,11 @@ function lightStudio(scene) {
   key.shadow.normalBias = 0.5;
   key.shadow.radius = 7;
   key.shadow.blurSamples = 12;
-  const rim = new THREE.DirectionalLight("#edf1fc", 0.7);
-  rim.position.set(270, 160, -280);
-  scene.add(key, rim, new THREE.HemisphereLight("#ffffff", "#aaa39a", 1.6));
+  const rim = new THREE.DirectionalLight("#dbe7f4", 0.82);
+  rim.position.set(270, 190, 220);
+  scene.add(key, rim, new THREE.HemisphereLight("#f4f7fb", "#8091a1", 1.5));
 
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(1300, 1300), new THREE.ShadowMaterial({ opacity: 0.13 }));
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(1300, 1300), new THREE.ShadowMaterial({ opacity: 0.32 }));
   floor.rotation.x = -Math.PI / 2;
   floor.receiveShadow = true;
   scene.add(floor);
@@ -76,13 +76,14 @@ function lightStudio(scene) {
 }
 
 function buildHolder(scene, sheetCount) {
-  const aluminum = new THREE.MeshStandardMaterial({ color: "#b6b9b9", metalness: 0.34, roughness: 0.53 });
-  const springMetal = new THREE.MeshStandardMaterial({ color: "#c3c7c7", metalness: 0.42, roughness: 0.45 });
-  const foot = new THREE.MeshStandardMaterial({ color: "#727674", roughness: 0.96 });
+  const graphite = new THREE.MeshStandardMaterial({ color: "#454d56", metalness: 0.26, roughness: 0.74 });
+  const bevel = new THREE.MeshStandardMaterial({ color: "#717a84", metalness: 0.48, roughness: 0.52 });
+  const aluminum = new THREE.MeshStandardMaterial({ color: "#b4bdc5", metalness: 0.44, roughness: 0.52 });
+  const foot = new THREE.MeshStandardMaterial({ color: "#222932", roughness: 0.96 });
   const paper = ["#f3efe7", "#ede8dd"].map((color) => new THREE.MeshStandardMaterial({ color, roughness: 0.98 }));
   const paperEdge = new THREE.MeshStandardMaterial({ color: "#ddd7cb", roughness: 1 });
   plate(scene, 215, 306, 0.75, 7, 0.24, foot, 0.35);
-  plate(scene, 229, 323, 2.85, 6, 0.58, aluminum, 1.3);
+  plate(scene, 229, 323, 2.85, 6, 0.58, [graphite, bevel], 1.3);
 
   let sheet;
   for (let i = 0; i < sheetCount; i++) {
@@ -122,7 +123,7 @@ function buildHolder(scene, sheetCount) {
   spring.lineTo(-147, 11.5);
   spring.lineTo(-150, 6.8);
   spring.closePath();
-  const clip = extrusion(spring, 86, 0.4, springMetal, scene);
+  const clip = extrusion(spring, 86, 0.4, aluminum, scene);
   clip.rotation.y = -Math.PI / 2;
   clip.position.x = 38;
   return pageMaterial;

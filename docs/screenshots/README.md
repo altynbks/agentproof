@@ -1,11 +1,14 @@
 # Accounting desk visual checks
 
-The current static workspace with the aluminum clip and layered paper is
-captured before a batch starts at [1920×1080](desk/holder-1920x1080.png) and
-[1366×768](desk/holder-1366x768.png). The PDF is the first page of the
-Northline Paper Co. demo invoice.
+The current navy scene with the graphite holder and aluminum clip is captured
+before a batch starts at [1920×1080](desk/navy-1920x1080.png) and
+[1366×768](desk/navy-1366x768.png). The PDF is the first page of the Northline
+Paper Co. demo invoice.
 
 ## Earlier workspace
+
+The earlier aluminum holder study is available at [1920×1080](desk/holder-1920x1080.png)
+and [1366×768](desk/holder-1366x768.png).
 
 The previous static workspace is available at [1920×1080](desk/industrial-1920x1080.png)
 and [1366×768](desk/industrial-1366x768.png).
