@@ -2,6 +2,7 @@ import { getDocument, GlobalWorkerOptions } from "./vendor/pdf.mjs";
 import { CSS3DObject, CSS3DRenderer } from "./vendor/CSS3DRenderer.js";
 import { OrthographicCamera, Scene } from "three";
 import { annotate } from "./vendor/rough-notation.esm.js";
+import { mountDesk } from "./desk-scene.mjs";
 import "./vendor/number-flow/index.mjs";
 
 const { gsap, Flip } = window;
@@ -217,9 +218,11 @@ document.querySelector("#close-evidence").addEventListener("click", () => {
 });
 
 const toggle = document.querySelector("#table-toggle");
+const updateDesk = mountDesk();
 toggle.addEventListener("click", () => {
   const state = reducedMotion.matches ? null : Flip.getState(".register tr");
   const enabled = document.body.classList.toggle("table-mode");
+  updateDesk();
   toggle.setAttribute("aria-pressed", enabled);
   toggle.lastChild.textContent = enabled ? "Desk view" : "Table view";
   if (state) Flip.from(state, { duration: .35, ease: "power2.out" });

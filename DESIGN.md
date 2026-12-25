@@ -1,59 +1,25 @@
----
-name: AgentProof
-description: A light accounting desk for reviewing invoices and register evidence.
-colors:
-  paper: "#f4f1e9"
-  surface: "#fffdf7"
-  ink: "#202e38"
-  muted: "#52636d"
-  line: "#cbd1ca"
-  verified: "#246344"
-  discrepancy: "#a52d29"
-typography:
-  sans: "IBM Plex Sans"
-  mono: "IBM Plex Mono"
----
+# AgentProof accounting desk
 
-# Design
+## First frame
 
-## Overview
+The work surface is the interface. A compact application bar holds the product name, Table view and Run demo batch. Below it, the accounting desk fills the viewport. The headline names the task in plain language. The desk reads from left to right: incoming invoices, the open register and the review tray.
 
-The accounting desk uses warm paper, blue-black ink and fine ledger rules.
-Source documents sit on the left and corresponding register entries on the
-right. The empty slot gives the discrepancy a clear place in the composition.
+The incoming tray holds the actual first-page PDF above slightly misaligned sheets. The register is the largest object. Its left page pairs the agent report with the independent verification status. Its right page lists the source invoices and gives each draft a place to appear. The separate review tray starts empty. A warm limestone surface, deep blue-grey lacquered trays, ivory uncoated paper and navy ink form the palette. Green is reserved for verified results and red for discrepancies.
 
-## Layout
+## Reference study
 
-Use a wide two-column desk with a compact navigation bar. Keep document order
-consistent across the stack and register. Collapse to a vertical layout on
-narrow screens. Place field comparisons immediately below the desk.
+- Visible cut edges, folds and crisp type make the paper feel tangible in [Pop-up Card](https://pop-up-card.llama3d.studio/). AgentProof uses its own PDF pages and gives each sheet a visible edge.
+- Directional window light and surfaces that meet in shadow make the workspace feel grounded in [Graffico Office](https://office.graffico.it/). AgentProof uses a soft diagonal key light and contact shadows under its trays and register.
+- The restrained opening composition of [My Little Storybook](https://exp-my-little-storybook.lusion.co/) establishes where to look before advancing the narrative. AgentProof leads from the incoming tray to the register and keeps the review tray visually quiet until an invoice needs attention.
 
-## Typography
+## Spatial and flat views
 
-Use IBM Plex Sans for interface text and IBM Plex Mono for invoice identifiers
-and amounts. Enable tabular numerals. Use a large, medium-weight heading and
-clear column labels that remain legible at 1080p.
+An orthographic camera sits 32° from the vertical. WebGL renders the desk, trays, sheet edges and book binding. CSS3D uses the same camera and world units for the live PDF, register and labels. Interactive surfaces sit inside their geometry with clearance from the visible tray rims. Native controls retain their tab order. Narrow layouts, unsupported WebGL and Table view use the flat HTML workspace. Evidence opens in a flat comparison panel with the Source PDF, Register and Purchase order.
 
-## Elevation and Depth
+Local IBM Plex Sans carries labels and controls. IBM Plex Mono carries invoice identifiers, amounts and compact document headings. Local Lucide icons mark actions. All scene geometry and textures are procedural.
 
-Paper edges use subtle offset shadows. Ledger panels stay flat with fine
-horizontal rules. Reserve depth for source documents.
+## Event sequence for the next stage
 
-## Shapes
+An acknowledged draft write lifts and turns its source sheet on the way to the register. Verification reveals the actual checks in order. A missing write brings the camera closer to its row and holds briefly on the red discrepancy mark. The retry event brings the sheet back. Verification alone can produce a green Verified result. A case requiring a decision moves to the review tray. Reduced motion updates positions and outcomes immediately. GSAP drives motion and Flip handles the transition to Table view. Rough Notation is confined to flat evidence.
 
-Use restrained corners and square document edges. Status labels use compact
-rounded outlines.
-
-## Motion
-
-Future motion follows real backend events. Move documents between corresponding
-slots, pause on missing entries, and stamp Verified only after verification.
-Honor prefers-reduced-motion with immediate state changes.
-
-## Do's and Don'ts
-
-**The Evidence Rule.** Show the source and register values for discrepancies.
-
-**The Color Rule.** Green denotes verified values. Red denotes discrepancies.
-Keep other controls neutral. Avoid gradients, glass effects, glows, particles,
-spring motion and decorative metrics.
+The first approval frame shows the genuine ready state with the actual demo PDF and empty draft slots.
