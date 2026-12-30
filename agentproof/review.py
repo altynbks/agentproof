@@ -38,18 +38,34 @@ def create_app(database, directory, tracer=None, *, fault_override=None):
     def workspace(request, error=None, status=200):
         files = sorted(path.name for path in directory.glob("*.pdf") if path.is_file())
         batches = []
+        history_available = True
         try:
             with closing(connect(database)) as db:
-                batches = db.execute("SELECT id, created_at FROM batches ORDER BY id DESC").fetchall()
+                batches = db.execute("""
+                    SELECT b.id, b.created_at, b.status,
+                        (SELECT COUNT(*) FROM documents d WHERE d.batch_id=b.id) AS invoice_count,
+                        (SELECT COUNT(*) FROM register_entries r WHERE r.batch_id=b.id
+                         AND r.disposition='review' AND r.decision IS NULL) AS review_count
+                    FROM batches b ORDER BY b.id DESC
+                """).fetchall()
         except sqlite3.Error:
+            history_available = False
             error, status = "Register unavailable. Batch completion cannot be confirmed.", 503
         return templates.TemplateResponse(request=request, name="workspace.html", status_code=status,
-            context={"files": files, "batches": batches, "fault": fault(dotenv_values(ROOT / ".env")),
+            context={"files": files, "batches": batches, "history_available": history_available,
+                     "fault": fault(dotenv_values(ROOT / ".env")),
                      "running": running.locked(), "error": error})
 
     @app.get("/", response_class=HTMLResponse)
     def home(request: Request):
         return workspace(request)
+
+    @app.get("/sources/{name}")
+    def source_document(name: str):
+        path = (directory / name).resolve()
+        if path.parent != directory.resolve() or path.suffix.lower() != ".pdf" or not path.is_file():
+            raise HTTPException(404, "Source PDF unavailable")
+        return FileResponse(path, media_type="application/pdf")
 
     demo = Path(__file__).with_name("static") / "demo"
     demo_fault = "invoice-3.pdf"

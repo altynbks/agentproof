@@ -1,5 +1,7 @@
 import sqlite3
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
+from threading import Event
 
 from fastapi.testclient import TestClient
 from opentelemetry import trace
@@ -56,3 +58,52 @@ def test_unavailable_workspace_and_foreign_post(tmp_path):
     assert home.status_code == 503 and "Register unavailable" in home.text
     assert client.post("/batches", headers={"Origin": "https://example.org"}).status_code == 403
     assert not path.exists()
+
+
+def test_batch_workspace_states_and_source_pdf(tmp_path, monkeypatch):
+    database = tmp_path / "workspace.sqlite"
+    invoices = tmp_path / "invoices"
+    invoices.mkdir()
+    name = "cobalt-office.pdf"
+    source = (ROOT / "data/invoices" / name).read_bytes()
+    (invoices / name).write_bytes(source)
+    with closing(sqlite3.connect(database)) as db:
+        db.executescript((ROOT / "agentproof/schema.sql").read_text())
+    client = TestClient(create_app(database, invoices))
+
+    empty = client.get("/")
+    assert empty.status_code == 200
+    assert all(label in empty.text for label in ("No batches to display.", "Invoices", "Result", "Demo settings"))
+    assert client.get(f"/sources/{name}").content == source
+    assert client.get("/sources/missing.pdf").status_code == 404
+
+    started, release = Event(), Event()
+
+    def failing_run(*args, **kwargs):
+        started.set()
+        if not release.wait(10):
+            raise RuntimeError("Test run timed out")
+        raise ValueError("Batch processing failed")
+
+    monkeypatch.setattr("agentproof.review.run_configured", failing_run)
+    with ThreadPoolExecutor(max_workers=1) as executor:
+        pending = executor.submit(client.post, "/batches")
+        try:
+            assert started.wait(10)
+            processing = client.get("/")
+            assert "Processing invoices" in processing.text
+            assert "disabled" in processing.text
+        finally:
+            release.set()
+        failed = pending.result(timeout=10)
+    assert failed.status_code == 503 and "Batch processing failed" in failed.text
+
+    with closing(sqlite3.connect(database)) as db, db:
+        db.execute("INSERT INTO batches(id,status) VALUES (1,'unconfirmed'),(2,'confirmed')")
+        db.executemany("INSERT INTO documents(batch_id,source_file) VALUES (?,?)",
+                       [(1, name), (1, "other.pdf"), (2, name)])
+        db.execute("""INSERT INTO register_entries(batch_id,source_file,disposition,review_reason)
+                      VALUES (1,?,'review','Check amount')""", (name,))
+    ready = client.get("/")
+    assert ready.status_code == 200
+    assert all(label in ready.text for label in ("Batch 1", "Batch 2", "1 needs review", "Confirmed"))
