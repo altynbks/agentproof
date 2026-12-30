@@ -1,7 +1,8 @@
 from contextlib import contextmanager
 from pathlib import Path
 
-from dotenv import dotenv_values, load_dotenv
+from dotenv import load_dotenv
+from .config import read_settings
 from fi_instrumentation import register
 from fi_instrumentation.fi_types import ProjectType
 from opentelemetry.sdk.trace import TracerProvider
@@ -11,14 +12,14 @@ from traceai_openai import OpenAIInstrumentor
 
 @contextmanager
 def start_tracing(env_file: Path, output: Path):
-    settings = dotenv_values(env_file) if env_file.exists() else {}
+    settings = read_settings(env_file)
     credentials = [bool(settings.get(key)) for key in ("FI_API_KEY", "FI_SECRET_KEY")]
     if any(credentials) and not all(credentials):
         raise ValueError("Set both FI_API_KEY and FI_SECRET_KEY in .env")
     output.parent.mkdir(parents=True, exist_ok=True)
     with output.open("a", encoding="utf-8") as stream:
         if all(credentials):
-            load_dotenv(env_file, override=True)
+            load_dotenv(env_file, override=False)
             provider = register(project_type=ProjectType.OBSERVE,
                                 project_name=settings.get("FI_PROJECT_NAME") or "AgentProof",
                                 verbose=False)

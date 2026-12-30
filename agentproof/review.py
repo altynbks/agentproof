@@ -11,7 +11,7 @@ from threading import Lock, Thread
 from typing import Literal
 
 import uvicorn
-from dotenv import dotenv_values
+from .config import read_settings as dotenv_values
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles

@@ -6,7 +6,7 @@ import sqlite3
 from contextlib import closing
 from pathlib import Path
 
-from dotenv import dotenv_values
+from .config import read_settings
 from openai import OpenAI
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from pypdf import PdfReader
@@ -251,7 +251,7 @@ def main():
     parser.add_argument("--fault-drop-file", help="Override FAULT_DROP_FILE for this run")
     args = parser.parse_args()
     env_file = ROOT / ".env"
-    settings = dotenv_values(env_file)
+    settings = read_settings(env_file)
     fault = settings.get("FAULT_DROP_FILE") if args.fault_drop_file is None else args.fault_drop_file
     if fault:
         print(f"Test fault enabled: drop first save for {fault}")
