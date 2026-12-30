@@ -88,7 +88,8 @@ def test_missing_order_handoff(register, tmp_path):
         ("review", "Order missing")]
 
 
-def test_groq_round_trip(register, tmp_path):
+@pytest.mark.parametrize("provider", ["groq", "qwen"])
+def test_chat_round_trip(register, tmp_path, provider):
     client = Mock()
     source = "alder-paper.pdf"
     def respond(**request):
@@ -112,6 +113,6 @@ def test_groq_round_trip(register, tmp_path):
     client.chat.completions.create.side_effect = respond
     (tmp_path / source).write_bytes((ROOT / "data/invoices" / source).read_bytes())
     _, report = process_batch(register, tmp_path, client, "test-model",
-                              trace.get_tracer(__name__), provider="groq")
+                              trace.get_tracer(__name__), provider=provider)
     assert report == "One draft saved."
     assert register.execute("SELECT source_file FROM register_entries").fetchall() == [(source,)]

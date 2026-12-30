@@ -42,6 +42,9 @@ Copy-Item .env.example .env
 Edit the local `.env`. For Groq set `LLM_PROVIDER=groq`,
 `LLM_MODEL=openai/gpt-oss-120b` and `GROQ_API_KEY`. For OpenAI set
 `LLM_PROVIDER=openai`, your available model ID and `OPENAI_API_KEY`.
+For Qwen via Alem set `LLM_PROVIDER=qwen`, `LLM_MODEL=qwen3-8` and
+`QWEN_API_KEY` in `.env`. `QWEN_BASE_URL` defaults to `https://llm.alem.ai/v1`.
+The existing `qwen` key entry is also accepted.
 Keep credentials in `.env`. For Future AGI cloud tracing also set
 `FI_API_KEY`, `FI_SECRET_KEY` and `FI_PROJECT_NAME`. Without those keys,
 spans are saved locally.

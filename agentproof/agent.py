@@ -89,7 +89,7 @@ def execute_tool(connection, batch_id, args, orders, drop_once=None):
 
 
 def model_turn(client, model, inputs, provider):
-    if provider == "groq":
+    if provider in ("groq", "qwen"):
         tools = [{"type": "function", "function": {
             "name": tool["name"], "description": tool["description"], "parameters": tool["parameters"],
         }} for tool in TOOLS]
@@ -97,7 +97,7 @@ def model_turn(client, model, inputs, provider):
             model=model, tools=tools, messages=[{"role": "system", "content": INSTRUCTIONS}, *inputs],
         ).choices[0]
         if choice.finish_reason not in ("stop", "tool_calls"):
-            raise RuntimeError(f"Incomplete Groq response: {choice.finish_reason}")
+            raise RuntimeError(f"Incomplete {provider} response: {choice.finish_reason}")
         message = choice.message
         inputs.append(message.model_dump(include={"role", "content", "tool_calls"}, exclude_none=True))
         return message.content or "", [
@@ -176,7 +176,7 @@ def run_agent(connection, batch_id, documents, client, model, tracer, provider, 
                 except (ValidationError, ValueError, sqlite3.IntegrityError) as exc:
                     result = {"error": str(exc)}
                 span.set_attribute("tool.result", json.dumps(result))
-                output["content" if provider == "groq" else "output"] = json.dumps(result)
+                output["content" if provider in ("groq", "qwen") else "output"] = json.dumps(result)
                 inputs.append(output)
     raise RuntimeError(f"Batch {batch_id}: agent exceeded the turn limit")
 
@@ -219,15 +219,20 @@ def recover(database, connection, batch, directory, client, model, tracer, provi
 
 def run_configured(database, directory, settings, tracer, fault):
     provider = settings.get("LLM_PROVIDER") or "openai"
-    if provider not in ("openai", "groq"):
-        raise ValueError("Set LLM_PROVIDER to openai or groq.")
-    key_name = "GROQ_API_KEY" if provider == "groq" else "OPENAI_API_KEY"
-    if not settings.get(key_name):
+    providers = {
+        "openai": ("OPENAI_API_KEY", "https://api.openai.com/v1", "gpt-6-luna"),
+        "groq": ("GROQ_API_KEY", "https://api.groq.com/openai/v1", "openai/gpt-oss-120b"),
+        "qwen": ("QWEN_API_KEY", settings.get("QWEN_BASE_URL") or "https://llm.alem.ai/v1", "qwen3-8"),
+    }
+    if provider not in providers:
+        raise ValueError("Set LLM_PROVIDER to openai, groq or qwen.")
+    key_name, endpoint, default_model = providers[provider]
+    key = settings.get(key_name) or (settings.get("qwen") if provider == "qwen" else None)
+    if not key:
         raise ValueError(f"Set {key_name} in the project .env before running a live batch.")
-    endpoint = "https://api.groq.com/openai/v1" if provider == "groq" else "https://api.openai.com/v1"
-    model = settings.get("LLM_MODEL") or ("openai/gpt-oss-120b" if provider == "groq" else "gpt-6-luna")
+    model = settings.get("LLM_MODEL") or default_model
     with tracer.start_as_current_span("agentproof.process_batch") as span:
-        with OpenAI(api_key=settings[key_name], base_url=endpoint, timeout=90) as client:
+        with OpenAI(api_key=key, base_url=endpoint, timeout=90) as client:
             uri = database.resolve().as_uri() + "?mode=rw"
             with closing(sqlite3.connect(uri, uri=True)) as connection:
                 # Upgrade registers initialized before the first-check snapshot existed.
