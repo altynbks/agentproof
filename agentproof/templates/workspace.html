@@ -1,20 +1,43 @@
 {% extends "base.html" %}
 {% block content %}
-<h1>Invoice batches</h1>
-<p><a href="{{ url_for('design_preview') }}">Accounting desk design preview</a></p>
+<div class="page-heading">
+  <div>
+    <h1>Invoice batches</h1>
+    <p>Process source invoices and verify each draft against its PDF and purchase order.</p>
+  </div>
+  <form method="post" action="{{ url_for('launch') }}" onsubmit="this.querySelector('button').disabled=true;this.querySelector('button').textContent='Processing invoices…';">
+    <button {% if running or not files %}disabled{% endif %}>{{ 'Processing invoices…' if running else 'Run batch' }}</button>
+  </form>
+</div>
 {% if error %}<p class="alert" role="alert">{{ error }}</p>{% endif %}
-<div class="columns">
-<section class="panel"><div class="panel-head"><h2>Source documents</h2><span>{{ files|length }} PDFs</span></div>
-<ul class="files">{% for file in files %}<li><span class="fileicon">PDF</span>{{ file }}</li>
-{% else %}<li>No PDFs in the configured invoice directory.</li>{% endfor %}</ul></section>
-<section class="panel launch"><h2>Run this batch</h2>
-<p>Process the source invoices and check each draft against its PDF and purchase order.</p>
-<div class="setting"><strong>Test fault</strong><span class="chip {{ 'warn' if fault else '' }}">{{ 'Enabled' if fault else 'Off' }}</span></div>
-{% if fault %}<p>Drop the first save for <code>{{ fault }}</code>.</p>{% endif %}
-<form method="post" action="{{ url_for('launch') }}" onsubmit="this.querySelector('button').disabled=true;this.querySelector('button').textContent='Processing invoices…';">
-<button {% if running or not files %}disabled{% endif %}>{{ 'Processing invoices…' if running else 'Run batch' }}</button>
-</form></section></div>
-<section class="history"><h2>Batch history</h2>
-{% if batches %}<ul class="files">{% for b in batches %}<li><a href="{{ url_for('review',batch=b.id) }}">Batch {{ b.id }}</a><time>{{ b.created_at }} UTC</time></li>{% endfor %}</ul>
-{% else %}<p>No batches to display.</p>{% endif %}</section>
+<div class="workspace">
+  <section aria-labelledby="sources-title">
+    <div class="section-heading">
+      <h2 id="sources-title">Source documents</h2>
+      <span>{{ files|length }} PDFs</span>
+    </div>
+    {% if files %}
+    <table class="data-table">
+      <thead><tr><th scope="col">Source file</th></tr></thead>
+      <tbody>{% for file in files %}<tr><td>{{ file }}</td></tr>{% endfor %}</tbody>
+    </table>
+    {% else %}<p class="empty">No PDFs in the configured invoice directory.</p>{% endif %}
+  </section>
+  <section class="history" aria-labelledby="history-title">
+    <div class="section-heading"><h2 id="history-title">Batch history</h2></div>
+    {% if batches %}
+    <table class="data-table">
+      <thead><tr><th scope="col">Batch</th><th scope="col">Created</th></tr></thead>
+      <tbody>{% for b in batches %}<tr>
+        <td><a href="{{ url_for('review',batch=b.id) }}">Batch {{ b.id }}</a></td>
+        <td><time>{{ b.created_at }} UTC</time></td>
+      </tr>{% endfor %}</tbody>
+    </table>
+    {% else %}<p class="empty">No batches to display.</p>{% endif %}
+  </section>
+</div>
+<details class="demo-settings" {% if fault %}open{% endif %}>
+  <summary>Demo settings</summary>
+  <p>Test fault: {{ 'Enabled' if fault else 'Off' }}{% if fault %}. Drop the first save for {{ fault }}.{% endif %}</p>
+</details>
 {% endblock %}

@@ -1,10 +1,22 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% block title %}Invoice batches{% endblock %} · AgentProof</title>
-<link rel="stylesheet" href="{{ url_for('static', path='workspace.css') }}"></head>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Invoice batches{% endblock %} · AgentProof</title>
+  <link rel="icon" href="{{ url_for('static', path='vendor/scan-search.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', path='workspace.css') }}">
+</head>
 <body>
-<header><nav><a class="brand" href="{{ url_for('home') }}"><b aria-hidden="true">✓</b> AgentProof</a>
-<a href="{{ url_for('home') }}">Invoice batches</a></nav></header>
-<main>{% block content %}{% endblock %}</main>
-</body></html>
+  <header class="topbar">
+    <nav class="nav" aria-label="Workspace">
+      <a class="brand" href="{{ url_for('home') }}">AgentProof</a>
+      <div class="nav-links">
+        <a href="{{ url_for('design_preview') }}">Accounting desk</a>
+        <a href="{{ url_for('home') }}" aria-current="page">Invoice batches</a>
+      </div>
+    </nav>
+  </header>
+  <main>{% block content %}{% endblock %}</main>
+</body>
+</html>
