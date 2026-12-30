@@ -8,11 +8,12 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white" alt="Python 3.12">
-  <img src="https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white" alt="FastAPI">
-  <img src="https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white" alt="SQLite">
-  <img src="https://img.shields.io/badge/Future%20AGI-Tracing-635BFF" alt="Future AGI tracing">
-  <img src="https://img.shields.io/badge/Tests-33%20passed-238636" alt="33 tests passed">
+  <img src="https://img.shields.io/badge/Python-3.12-3776AB?style=flat&amp;logo=python&amp;logoColor=white" alt="Python 3.12">
+  <img src="https://img.shields.io/badge/FastAPI-0.168.4-009688?style=flat&amp;logo=fastapi&amp;logoColor=white" alt="FastAPI 0.168.4">
+  <img src="https://img.shields.io/badge/SQLite-3-087EA4?style=flat&amp;logo=sqlite&amp;logoColor=white" alt="SQLite 3">
+  <img src="https://img.shields.io/badge/OpenAI-SDK-16856B?style=flat&amp;logo=openai&amp;logoColor=white" alt="OpenAI SDK">
+  <img src="https://img.shields.io/badge/Future%20AGI-Tracing-7950D8?style=flat" alt="Future AGI tracing">
+  <img src="https://img.shields.io/badge/Tests-33%20passed-238636?style=flat&amp;logo=pytest&amp;logoColor=white" alt="33 tests passed">
 </p>
 
 <p align="center">
