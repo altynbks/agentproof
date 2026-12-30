@@ -39,7 +39,7 @@ An accounts payable agent can report that every invoice was saved while the regi
 
 The desk shows a USD 1.00 amount mismatch alongside the source PDF. The first check also records a missing draft that was recovered on retry. This screenshot uses synthetic invoices and an offline agent fixture.
 
-[Ready state](docs/screenshots/financial-desk/ready-1920x1080.png) · [Screenshot checks](docs/screenshots/README.md) · [2–3 minute demo script](#demo-script)
+[Ready state](docs/screenshots/financial-desk/ready-1920x1080.png) · [Screenshot checks](docs/screenshots/README.md)
 
 ## How it works
 
@@ -124,15 +124,6 @@ The 10 development scenarios cover clean processing, dropped writes, failed retr
 - [Fixes](docs/FIXES.md) records defects found through traces or evaluations.
 
 Set `FI_API_KEY`, `FI_SECRET_KEY` and `FI_PROJECT_NAME` in `.env` for Future AGI cloud tracing. Without those keys, spans are saved locally in `var/agent.jsonl` and `var/review.jsonl`. Cloud delivery requires separate verification.
-
-## Demo script
-
-| Time | Show |
-| --- | --- |
-| 0:00–0:30 | Open the desk and explain the risk of trusting a completion report. |
-| 0:30–1:15 | Run the batch with the test fault enabled. Show the agent report and missing draft. |
-| 1:15–2:00 | Show the retry, final status and source PDF comparison. |
-| 2:00–2:30 | Show the evaluation and the save, verification and retry spans. |
 
 ### Future AGI screenshots to capture
 
