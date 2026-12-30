@@ -8,6 +8,14 @@
 </p>
 
 <p align="center">
+  <img src="https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white" alt="Python 3.12">
+  <img src="https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white" alt="FastAPI">
+  <img src="https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white" alt="SQLite">
+  <img src="https://img.shields.io/badge/Future%20AGI-Tracing-635BFF" alt="Future AGI tracing">
+  <img src="https://img.shields.io/badge/Tests-33%20passed-238636" alt="33 tests passed">
+</p>
+
+<p align="center">
   <a href="#demo">Demo</a> ·
   <a href="#how-it-works">How it works</a> ·
   <a href="#evaluation">Evaluation</a> ·
