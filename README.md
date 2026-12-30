@@ -1,37 +1,73 @@
-# AgentProof
+<p align="center">
+  <img src="docs/brand/hero.svg" alt="AgentProof — independent invoice verification" width="100%">
+</p>
 
-**Future AGI Hacks · Track 1 · Real Business Problems**
+<p align="center">
+  <strong>Verify the register before confirming the batch.</strong><br>
+  Future AGI Hacks · Track 1 · Real Business Problems
+</p>
 
-An accounts payable agent can report that every invoice was saved while the
-register contains fewer drafts. AgentProof checks the source PDFs against the
-SQLite register and purchase orders before confirming the batch.
+<p align="center">
+  <a href="#demo">Demo</a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#evaluation">Evaluation</a> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#evidence-and-tracing">Evidence</a>
+</p>
+
+---
+
+An accounts payable agent can report that every invoice was saved while the register contains fewer drafts. AgentProof independently reads the source PDFs, purchase orders and SQLite rows before confirming a batch. It retries a missing write once and routes unresolved discrepancies to an accountant.
+
+## Demo
+
+<p align="center">
+  <img src="docs/screenshots/financial-desk/discrepancy-1920x1080.png" alt="Accounting desk showing a one-dollar discrepancy, source PDF and independent check" width="100%">
+</p>
+
+The desk shows a USD 1.00 amount mismatch alongside the source PDF. The first check also records a missing draft that was recovered on retry. This screenshot uses synthetic invoices and an offline agent fixture.
+
+[Ready state](docs/screenshots/financial-desk/ready-1920x1080.png) · [Screenshot checks](docs/screenshots/README.md) · [2–3 minute demo script](#demo-script)
 
 ## How it works
 
-1. A single tool-calling agent reads invoice text, looks up purchase orders and
-   saves drafts or requests human review.
-2. Deterministic verification independently reads each PDF and checks invoice
-   number, supplier, amount and PO against the register and order. It checks
-   duplicates within the batch and across previous batches.
-3. A missing write is retried once. The entire batch is checked again. Wrong
-   amounts, missing orders and duplicates go to manual review. Approve and Reject
-   decisions are saved. Pending cases and an unavailable register prevent
-   confirmation.
+```mermaid
+flowchart LR
+    PDF[Source PDFs] --> Agent[Tool-calling agent]
+    Agent --> PO[Purchase order lookup]
+    Agent --> Register[SQLite register]
+    PDF --> Check[Independent verification]
+    PO --> Check
+    Register --> Check
+    Check -->|All checks pass| Confirm[Confirmed]
+    Check -->|Missing write| Retry[Retry once]
+    Retry --> Register
+    Check -->|Unresolved discrepancy| Review[Human review]
+```
 
-The agent's report can contain hallucinations about saved records. AgentProof
-reads actual rows and PDF labels to detect those errors. The verifier uses no
-LLM. Amounts are stored as integer USD cents.
+- The agent extracts invoice number, supplier, amount and purchase order, then saves a draft or requests review.
+- The deterministic verifier reads PDF labels and actual register rows. It checks the purchase order and detects supplier/invoice duplicates across batches.
+- A missing write is retried once, followed by a full batch check. Wrong amounts, missing orders and duplicates require human review.
+- Approve and Reject decisions are persisted. An unavailable register or unresolved case keeps the batch unconfirmed.
 
-## Stack
+Amounts are stored as integer USD cents. The MVP accepts text PDFs and excludes OCR, payments and accounting-system integrations.
 
-Python 3.12, FastAPI, Jinja2, SQLite, pypdf, OpenAI SDK tool calling,
-`fi-instrumentation-otel` and `traceai-openai`. The app supports OpenAI and Groq.
-Evaluation uses `agent-learning-kit==0.3.8` in a separate environment.
-The MVP processes text PDFs and excludes OCR, payments and accounting integrations.
+## Evaluation
 
-## Install and run
+The frozen [20-scenario evaluation](evals/final/README.md) compares the same initial agent run with and without independent verification.
 
-From the repository root in PowerShell
+| Arm | Correct scenarios | False confirmations |
+| --- | ---: | ---: |
+| Agent baseline | 11/20 | 9 |
+| AgentProof | 20/20 | 0 |
+
+The [Alem Qwen results](evals/final/results/alem-qwen.md) used model ID `qwen3-8`. Baseline reports were manually classified using the fixed rubric. The upstream checkpoint mapping was not independently verified. These results describe synthetic scenarios and do not establish production accuracy.
+
+[Full measured results](evals/final/results/alem-qwen.json)
+
+## Quick start
+
+Use Python 3.12. From the repository root in PowerShell
 
 ```powershell
 python -m venv .venv
@@ -39,85 +75,56 @@ python -m venv .venv
 Copy-Item .env.example .env
 ```
 
-Edit the local `.env`. For Groq set `LLM_PROVIDER=groq`,
-`LLM_MODEL=openai/gpt-oss-120b` and `GROQ_API_KEY`. For OpenAI set
-`LLM_PROVIDER=openai`, your available model ID and `OPENAI_API_KEY`.
-For Qwen via Alem set `LLM_PROVIDER=qwen`, `LLM_MODEL=qwen3-8` and
-`QWEN_API_KEY` in `.env`. `QWEN_BASE_URL` defaults to `https://llm.alem.ai/v1`.
-The existing `qwen` key entry is also accepted.
-Keep credentials in `.env`. For Future AGI cloud tracing also set
-`FI_API_KEY`, `FI_SECRET_KEY` and `FI_PROJECT_NAME`. Without those keys,
-spans are saved locally.
+Configure the local `.env` with your provider and model. For OpenAI set `LLM_PROVIDER=openai`, `LLM_MODEL` and `OPENAI_API_KEY`. For Groq use `LLM_PROVIDER=groq`, `LLM_MODEL=openai/gpt-oss-120b` and `GROQ_API_KEY`. For Qwen via Alem use `LLM_PROVIDER=qwen`, `LLM_MODEL=qwen3-8` and `QWEN_API_KEY`. `QWEN_BASE_URL` defaults to `https://llm.alem.ai/v1`.
 
 ```powershell
 .venv\Scripts\python -m agentproof.bootstrap
 .venv\Scripts\python -m agentproof.review
 ```
 
-Open [Invoice batches](http://127.0.0.1:8000/), then select **Run batch**.
-The result page shows the agent report, each PDF's verification status and
-expected and actual values for discrepancies. Select a filename to open the PDF.
-Use Approve or Reject for pending reviews.
+Open [Invoice batches](http://127.0.0.1:8000/) or [Accounting desk](http://127.0.0.1:8000/design-preview). The desk supports a table view and shows source PDFs, expected and actual values, and review decisions.
 
-Open [Accounting desk](http://127.0.0.1:8000/design-preview) and select
-**Run demo batch** to see the animated demo. Each run creates a fresh register
-in `var/desk-runs/` and uses the five demo PDFs with the one-time save fault
-enabled. **Table view** presents the same register in a flat layout. Desktop
-motion follows save, verification and retry events from the server.
-See the [Accounting desk screenshots and site-check report](docs/screenshots/README.md).
+### Lost-write demo
 
-For a lost-write demo, initialize a fresh register and start the workspace with
-the fault enabled
+Start with a fresh database to demonstrate the fault
 
 ```powershell
 .venv\Scripts\python -m agentproof.bootstrap --database var/demo.sqlite
 .venv\Scripts\python -m agentproof.review --database var/demo.sqlite --fault-drop-file cobalt-office.pdf
 ```
 
-The save tool acknowledges the first write for that file without inserting it.
-The page shows the fault setting and preserves the first-check discrepancy after
-retry. Use a fresh database filename for each clean demo. Reusing the same
-invoices in an existing register exercises cross-batch duplicate detection.
+The save tool acknowledges the first write for the selected file without inserting it. The UI preserves the first discrepancy and shows the retry. Use a new database filename for each clean run. Reusing invoices in an existing register exercises cross-batch duplicate detection.
 
-## Tests and evidence
+## Stack and tests
+
+Python 3.12 · FastAPI · Jinja2 · SQLite · pypdf · OpenAI SDK tool calling · Future AGI tracing
 
 ```powershell
 .venv\Scripts\python -m pytest -q
 ```
 
-The 10 development scenarios cover clean processing, dropped writes, failed
-retry, wrong amounts, missing orders, duplicates, invalid PDFs and an unavailable
-register. Tests use temporary SQLite registers and scripted model responses.
+The 10 development scenarios cover clean processing, dropped writes, failed retry, wrong amounts, missing orders, duplicates, invalid PDFs and an unavailable register. Tests use temporary SQLite registers and scripted model responses. Evaluation uses `agent-learning-kit==0.3.8` in a separate environment.
 
-The separate [Alem Qwen evaluation](evals/final/results/alem-qwen.md) used
-model ID `qwen3-8`. On 20 frozen synthetic scenarios the baseline scored 11/20
-with 9 false confirmations. AgentProof scored 20/20 with 0 false confirmations.
-Both arms shared the same initial agent run. Baseline reports were manually
-classified using the fixed rubric. The upstream checkpoint mapping was not
-independently verified. See [full results](evals/final/results/alem-qwen.json)
-and the [evaluation protocol](evals/final/README.md). Groq's initial results
-were affected by quota limits.
+## Evidence and tracing
 
-Local spans are in `var/agent.jsonl` and `var/review.jsonl`. The
-[stage 3 trace](docs/traces/stage-3-demo.json) records a lost write and retry.
-With cloud credentials configured, find the corresponding trace in the Future AGI
-Observe project. Cloud delivery requires separate verification.
+- [Stage 3 trace](docs/traces/stage-3-demo.json) records a lost write and retry.
+- [Evaluation protocol](evals/final/README.md) describes the frozen comparison.
+- [Fixes](docs/FIXES.md) records defects found through traces or evaluations.
 
-## Demo script · 2–3 minutes
+Set `FI_API_KEY`, `FI_SECRET_KEY` and `FI_PROJECT_NAME` in `.env` for Future AGI cloud tracing. Without those keys, spans are saved locally in `var/agent.jsonl` and `var/review.jsonl`. Cloud delivery requires separate verification.
 
-1. **0:00–0:30** Open the workspace with the test fault enabled. Show the five
-   PDFs and explain the risk of trusting a completion report.
-2. **0:30–1:15** Select Run batch. Show the agent report and the first missing
-   entry for `cobalt-office.pdf`.
-3. **1:15–2:00** Show the retry and final confirmed status. Open the PDF and
-   inspect the expected and actual values.
-4. **2:00–2:30** Show the evaluation results and the trace with the save,
-   verification and retry spans.
+## Demo script
+
+| Time | Show |
+| --- | --- |
+| 0:00–0:30 | Open the desk and explain the risk of trusting a completion report. |
+| 0:30–1:15 | Run the batch with the test fault enabled. Show the agent report and missing draft. |
+| 1:15–2:00 | Show the retry, final status and source PDF comparison. |
+| 2:00–2:30 | Show the evaluation and the save, verification and retry spans. |
 
 ### Future AGI screenshots to capture
 
 - Observe trace tree with model and tool spans.
 - First `batch.verify` span showing the missing entry.
 - `document.retry` and the second successful verification.
-- Evaluation results showing 20/20 and zero false confirmations, with the
-  [local evaluation report](evals/final/results/alem-qwen.md) as supporting evidence.
+- Evaluation results showing 20/20 and zero false confirmations, supported by the [local report](evals/final/results/alem-qwen.md).

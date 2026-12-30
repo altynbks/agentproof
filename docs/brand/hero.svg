@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" role="img" aria-labelledby="title desc">
+  <title id="title">AgentProof</title>
+  <desc id="desc">Independent invoice verification, from source PDF to confirmed register entry.</desc>
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#101e30"/><stop offset="1" stop-color="#203c55"/></linearGradient>
+    <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="#9ac4e6" stroke-opacity=".10"/></pattern>
+    <linearGradient id="fade"><stop stop-color="#14263a" stop-opacity="1"/><stop offset="1" stop-color="#14263a" stop-opacity="0"/></linearGradient>
+  </defs>
+  <rect width="1200" height="360" rx="18" fill="url(#bg)"/>
+  <rect width="1200" height="360" rx="18" fill="url(#grid)"/>
+  <path d="M0 0H680V360H0Z" fill="url(#fade)"/>
+  <g transform="translate(62 48)" fill="none" stroke="#8ebeff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M0 12V3h10M28 3h10v9M38 26v9H28M10 35H0v-9"/>
+    <path d="m11 19 6 6 12-13" stroke="#a0e6cc"/>
+  </g>
+  <g font-family="Inter, Segoe UI, Arial, sans-serif">
+    <text x="118" y="72" fill="#a9c9e5" font-size="16" font-weight="600" letter-spacing="2">ACCOUNTS PAYABLE</text>
+    <text x="60" y="153" fill="#f5f8fc" font-size="70" font-weight="700" letter-spacing="-4">AgentProof</text>
+    <text x="64" y="200" fill="#d2e0ed" font-size="23">Independent invoice verification</text>
+    <rect x="64" y="249" width="222" height="36" rx="18" fill="#28445e" stroke="#426482"/>
+    <text x="83" y="272" fill="#b8d8fa" font-size="14" font-weight="600" letter-spacing="1">FUTURE AGI HACKS</text>
+  </g>
+  <g transform="translate(650 48)" font-family="Inter, Segoe UI, Arial, sans-serif">
+    <path d="M144 94H180V145H210M144 209H180V158H210M330 151H367" fill="none" stroke="#7296b6" stroke-width="2"/>
+    <path d="m359 145 8 6-8 6" fill="none" stroke="#7296b6" stroke-width="2"/>
+    <g fill="#20384e" stroke="#51728d">
+      <rect x="0" y="52" width="144" height="82" rx="10"/>
+      <rect x="0" y="167" width="144" height="82" rx="10"/>
+      <rect x="210" y="107" width="120" height="88" rx="12" fill="#294862" stroke="#82b6ef"/>
+      <rect x="367" y="107" width="125" height="88" rx="12" fill="#203f42" stroke="#62aa91"/>
+    </g>
+    <g fill="#c7d9e8" font-size="15" font-weight="600" text-anchor="middle">
+      <text x="72" y="88">Source PDF</text><text x="72" y="203">Register</text>
+      <text x="270" y="145" fill="#e2efff">Verify</text><text x="429" y="145" fill="#b7eed8">Confirmed</text>
+    </g>
+    <g fill="#91aac0" font-size="12" text-anchor="middle">
+      <text x="72" y="110">Invoice labels</text><text x="72" y="225">Actual rows</text>
+      <text x="270" y="169">PO match</text><text x="429" y="169" fill="#90cbb4">Evidence OK</text>
+    </g>
+  </g>
+</svg>
