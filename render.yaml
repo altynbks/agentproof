@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: agentproof
+    runtime: python
+    plan: free
+    branch: main
+    buildCommand: pip install -r requirements.txt
+    startCommand: if [ -f /etc/secrets/.env ]; then cp /etc/secrets/.env .env; fi; python -m agentproof.hosted
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.10
