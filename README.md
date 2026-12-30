@@ -17,6 +17,7 @@
 </p>
 
 <p align="center">
+  <a href="https://youtu.be/fqxW3ysv59A"><strong>▶ Watch video demo</strong></a> ·
   <a href="#demo">Demo</a> ·
   <a href="#how-it-works">How it works</a> ·
   <a href="#evaluation">Evaluation</a> ·
@@ -29,6 +30,8 @@
 An accounts payable agent can report that every invoice was saved while the register contains fewer drafts. AgentProof independently reads the source PDFs, purchase orders and SQLite rows before confirming a batch. It retries a missing write once and routes unresolved discrepancies to an accountant.
 
 ## Demo
+
+**[▶ Watch the AgentProof video demo](https://youtu.be/fqxW3ysv59A)**
 
 <p align="center">
   <img src="docs/screenshots/financial-desk/discrepancy-1920x1080.png" alt="Accounting desk showing a one-dollar discrepancy, source PDF and independent check" width="100%">
